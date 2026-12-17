@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ECHO｜イベントアンケート</title>
+<meta name="claude:search" content="ECHO（エコー）はイベント運営者向けのアンケートアプリ。質問を選んでGoogleフォームを作り、集まった回答を取り込んで、前の回とくらべて良くなった所と下がった所を矢印とグラフで確かめる。アイボリーの地にモーヴとチャコールの落ち着いた日本語の画面。">
+<meta name="description" content="ECHO（エコー）：チェックするだけでイベントのアンケートを作って、前の回とくらべられる無料アプリ。回答はあなたのGoogleスプレッドシートに集まります。">
+<meta property="og:title" content="ECHO｜イベントアンケート">
+<meta property="og:description" content="声が響き、次につながる。チェックするだけでアンケートを作って、前の回とくらべられる。無料・登録なし。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tsukinopoke.github.io/survey-tool/ogp.png">
+<meta property="og:url" content="https://tsukinopoke.github.io/survey-tool/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4F0EB">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== ECHO デザインの決まり（色・字・形） ===== */
+:root{
+  --bg:#F4F0EB; --card:#FFFFFF; --soft:#EDE6E0; --line:#E2D8D2; --greige:#C9B6AE; --mauve:#987B7B; --accent:#856767; --on-accent:#FFFFFF;
+  --ink:#45434A; --muted:#756E73; --good:#3C7A70; --bad:#A3612C; --warn-bg:#F6EBE2;
+  --l1:#45434A; --l2:#987B7B; --l3:#C9B6AE; --lg:var(--bg);
+  --head:"Shippori Mincho B1","Hiragino Mincho ProN","Noto Serif JP",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --num:"Montserrat","Zen Kaku Gothic New",system-ui,sans-serif;
+  --r:12px; color-scheme:light;
+}
+:root[data-echo="dark"]{
+  --bg:#222025; --card:#2C2A30; --soft:#35323A; --line:#433F47; --greige:#77665F; --mauve:#C3A2A2; --accent:#C3A2A2; --on-accent:#222025;
+  --ink:#EFEAE5; --muted:#AFA6A9; --good:#7DC3B6; --bad:#E3A26B; --warn-bg:#3A2F2A;
+  --l1:#EFEAE5; --l2:#C3A2A2; --l3:#9C8A83; color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--body);padding-bottom:calc(88px + env(safe-area-inset-bottom));overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.3;margin:0;letter-spacing:.02em}
+h1{font-size:clamp(28px,7vw,36px)}
+h2{font-size:21px}
+h3{font-size:17px}
+p{margin:0}
+a{color:var(--accent)}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+.eyebrow{font:600 11px/1 var(--num);letter-spacing:.18em;text-transform:uppercase;color:var(--mauve);margin-bottom:10px}
+.muted{color:var(--muted)} .small{font-size:14px} .tiny{font-size:13px}
+.num{font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.stack > * + *{margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 auto}
+.sec{margin:28px 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.panel + .panel{margin-top:12px}
+button,.btn{font:500 16px/1.3 var(--body);min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--mauve);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.ghost{background:transparent;border-color:transparent;color:var(--accent);padding-inline:8px}
+.danger{color:var(--bad);border-color:currentColor;background:transparent}
+.full{width:100%}
+button:disabled{opacity:.45;cursor:not-allowed}
+.link{background:none;border:none;padding:0;min-height:44px;color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+label.field{display:block}
+label.field > span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=url],input[type=number],input[type=date],input[type=time],select,textarea{font:16px var(--body);width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.badge{display:inline-block;font-size:12px;line-height:1.6;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;vertical-align:middle}
+.badge.core{border-color:var(--mauve);color:var(--accent)}
+.badge.fill{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.note{background:var(--warn-bg);border-left:3px solid var(--bad);padding:12px 14px;border-radius:8px;font-size:14px}
+.info{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px}
+details{border-top:1px solid var(--line)}
+details > summary{cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:700;list-style:none;gap:8px}
+details > summary::-webkit-details-marker{display:none}
+details > summary::after{content:"＋";color:var(--mauve);font-weight:400}
+details[open] > summary::after{content:"－"}
+details > .in{padding-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px var(--body);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px}
+.empty{text-align:center;padding:36px 16px}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:60;font-size:15px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!--
+=====================================================================
+  ECHO（エコー）｜イベントアンケート — TSUKINO LAB
+  ・このファイル1つで動きます。データはこのブラウザの中にだけ保存されます。
+  ・回答そのものは、あなたのGoogleスプレッドシートに集まります。
+  ・下の CONFIG（設定）だけ書きかえれば、名前や目安時間を変えられます。
+=====================================================================
+-->
+<style>
+header.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px}
+.logo{display:inline-flex;align-items:center;gap:0;font:600 22px/1 var(--num);color:var(--ink);background:none;border:none;padding:0;min-height:44px;cursor:pointer}
+.logo .wm{letter-spacing:.13em;margin-right:.03em}
+.logo #logo-o{display:inline-flex;width:.96em;height:.96em}
+.logo #logo-o svg{width:100%;height:100%;display:block}
+.logo small{font:500 12px var(--body);letter-spacing:.04em;color:var(--muted);margin-left:16px;padding-left:14px;border-left:1px solid var(--line)}
+</style>
+<header class="top"><div class="wrap">
+  <button class="logo" data-go="home" aria-label="ECHO ホームへ"><span class="wm">ECH</span><span id="logo-o"></span><small>イベントアンケート</small></button>
+</div></header>
+
+<main class="wrap" id="app"></main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav.tabs button{flex-direction:column;gap:2px;min-height:58px;border:none;background:transparent;font-size:12px;color:var(--muted);padding:4px}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs button[aria-current="page"]{color:var(--ink);font-weight:700}
+nav.tabs button[aria-current="page"] svg{color:var(--accent)}
+dialog{border:none;padding:0;background:var(--card);color:var(--ink);width:min(640px,100vw);max-width:100vw;max-height:88vh;overflow:auto;overscroll-behavior:contain;border-radius:16px;box-shadow:0 20px 60px rgba(30,20,25,.25)}
+dialog::backdrop{background:rgba(35,30,35,.45)}
+@media(max-width:640px){dialog{margin:auto 0 0;border-radius:18px 18px 0 0;max-height:90vh}}
+.dlg{padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+.dlg h2{margin-bottom:10px}
+.dlg-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+pre.code{background:var(--soft);border-radius:10px;padding:12px;max-height:180px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
+</style>
+<nav class="tabs" aria-label="画面の切り替え">
+  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>イベント</button>
+  <button data-tab="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>くらべる</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>その他</button>
+</nav>
+<dialog id="dlg"><div class="dlg" id="dlg-body"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<style>
+/* ホーム */
+.hero{padding:30px 0 6px;position:relative}
+.mark{position:absolute;right:-90px;top:-40px;width:240px;height:240px;opacity:.12;pointer-events:none;--lg:var(--bg)}
+.mark svg{width:100%;height:100%}
+main{overflow-x:clip}
+.hero .lead{margin-top:10px;color:var(--muted)}
+.evlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.evlist li{border-bottom:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;border:none;border-radius:0;background:transparent;padding:18px 2px;min-height:84px}
+.ev h3{font-size:19px}
+.ev .meta{font-size:13px;color:var(--muted);margin-top:4px}
+.ev .score{text-align:right}
+.ev .score .num{font-size:28px;line-height:1}
+.ev .score .tiny{display:block;margin-top:4px}
+/* 判断の印 */
+.j{font-size:13px;font-weight:700;white-space:nowrap}
+.j.up{color:var(--good)} .j.down{color:var(--bad)} .j.flat,.j.maybe{color:var(--muted)}
+.j small{display:block;font-weight:500;font-size:12px;white-space:normal}
+/* イベント */
+.kv{display:flex;gap:10px 22px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:8px}
+.big{font:600 48px/1 var(--num);letter-spacing:.01em}
+.spark{width:100%;height:auto;display:block;margin-top:12px}
+.spark text{fill:var(--muted);font-family:var(--num)}
+.rounds{list-style:none;margin:0;padding:0}
+.rounds li{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.rounds li + li{margin-top:10px}
+.rounds .head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rounds .head b{font-family:var(--head);font-size:18px}
+.status{display:flex;align-items:center;gap:12px}
+.status > div{flex:1 1 auto}
+.st-dot{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--mauve)}
+.st-dot.done{background:var(--mauve)}
+.dots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.dots span{font-size:12px;color:var(--muted);border-top:3px solid var(--line);padding-top:6px}
+.dots span.done{border-color:var(--ink);color:var(--ink)}
+.dots span.now{border-color:var(--mauve);color:var(--accent);font-weight:700}
+/* 回のステップ */
+.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 8px;position:relative}
+.stepper button{flex-direction:column;gap:6px;border:none;background:none;padding:4px 2px;min-height:64px;font-size:12px;color:var(--muted);position:relative}
+.stepper button::before{content:"";position:absolute;top:19px;left:-50%;width:100%;height:1px;background:var(--line);z-index:0}
+.stepper button:first-child::before{display:none}
+.stepper i{font:600 14px/1 var(--num);font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--greige);background:var(--bg);position:relative;z-index:1}
+.stepper .done i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.stepper .now{color:var(--ink);font-weight:700}
+.stepper .now i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.set{flex-direction:column;align-items:flex-start;text-align:left;padding:12px 10px;gap:2px;min-height:86px}
+.set b{font-size:14px;letter-spacing:-.02em;white-space:nowrap}
+.set .num{font-size:20px}
+.set[aria-pressed="true"]{border:2px solid var(--accent);padding:11px 9px}
+.q{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-top:1px solid var(--line);min-height:48px;cursor:pointer}
+.q:first-of-type{border-top:none}
+.q input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.q .qt{flex:1 1 auto}
+.q .qm{font-size:13px;color:var(--muted)}
+.q.off{cursor:not-allowed;opacity:.55}
+.qgroup h4{margin:16px 0 2px;font-size:13px;color:var(--mauve);font-weight:700}
+.bar-foot{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:5;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(40,30,35,.08)}
+.bar-foot .num{font-size:22px}
+.wiz-n{font:600 12px var(--num);letter-spacing:.14em;color:var(--mauve)}
+.wiz h2{font-size:24px;margin:6px 0 10px}
+.wiz .act{margin:20px 0 6px}
+.choice{display:grid;gap:12px}
+.choice .panel h3{margin-bottom:6px}
+/* 結果 */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.kpi{background:var(--card);padding:14px}
+.kpi .k{font-size:13px;color:var(--muted)}
+.kpi .v{font:600 30px/1.2 var(--num);margin:4px 0 2px}
+.kpi .v small{font-size:14px;font-weight:500}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-family:var(--num)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{color:var(--muted);font-weight:500}
+table.t td.num{text-align:right;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--mauve);margin-top:4px}
+.scroll-x{overflow-x:auto}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rank li:last-child{border-bottom:none}
+.rank.panel{padding:2px 16px}
+.rank .j{text-align:right}
+.texts{list-style:none;margin:0;padding:0}
+.texts li{padding:10px 0;border-bottom:1px solid var(--line);white-space:pre-wrap}
+.legend{font-size:13px;color:var(--muted);margin-top:10px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:4px}
+.keys i{display:inline-block;vertical-align:middle;margin-right:6px}
+.k-dot{width:10px;height:10px;border-radius:50%;background:var(--mauve)}
+.k-bar{width:3px;height:14px;border-radius:2px;background:var(--greige)}
+.k-band{width:14px;height:10px;background:var(--greige);opacity:.5}
+.k-ref{width:10px;height:10px;border-radius:50%;border:2px solid var(--mauve)}
+.filterbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 14px}
+.guide-step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;margin:14px 0}
+.guide-step .n{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:600 15px var(--num)}
+</style>
+<script>
+/* =====================================================================
+   CONFIG（設定）ここだけ変えればOK
+   ===================================================================== */
+const CONFIG = {
+  APP_NAME: 'ECHO（イベントアンケート）',
+  STORAGE_KEY: 'tsukinolab_survey_v1',       // ブラウザに保存するときの名前（変えると前のデータが見えなくなります）
+  SEC_PER_CHOICE: 15,                         // 選ぶ質問1問にかかる目安（秒）
+  SEC_PER_TEXT: 60,                           // 書く質問1問にかかる目安（秒）
+  SMALL_N: 5,                                 // この人数より少ない集計には「公表しないで」の印を出す
+  TOOL_URL: 'https://tsukinopoke.github.io/survey-tool/', // 公開する場所（README用）
+  // 参加人数ごとのおすすめセット（この人数「以下」なら）
+  RECOMMEND: [ {max:30, set:'full'}, {max:150, set:'standard'}, {max:Infinity, set:'light'} ],
+};
+
+/* =====================================================================
+   答え方（尺度）— 途中で変えると前の回とくらべられなくなるので固定
+   ===================================================================== */
+const SCALES = {
+  S5: { name:'満足度（5段階）', labels:['とても不満','やや不満','ふつう','やや満足','とても満足'] },
+  R5: { name:'参加したい気持ち（5段階）', labels:['参加しない','あまり参加したくない','どちらとも言えない','参加したい','ぜひ参加したい'] },
+};
+const J_TIME = ['短すぎる','やや短い','ちょうどいい','やや長い','長すぎる'];
+const J_FEE  = ['安すぎる','やや安い','ちょうどいい','やや高い','高すぎる'];
+const PREFS = ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県','海外'];
+
+const J_LEVEL = ['やさしすぎる','ややかんたん','ちょうどいい','やや難しい','難しすぎる'];
+const TYPES = { game:'ゲーム大会', social:'オフ会・交流会', expo:'展示会', music:'音楽ライブ・フェス', beauty:'ファッション・美容', stage:'ダンス・舞台公演', nazo:'謎解き・脱出ゲーム', study:'ハッカソン・勉強会', other:'その他' };
+const CATS = { core:'基本（どのイベントでも）', ops:'運営・進行', venue:'会場', plan:'時間・参加費', game:'ゲーム大会向け', social:'オフ会・交流会向け', expo:'展示会向け', music:'音楽ライブ・フェス向け', beauty:'ファッション・美容向け', stage:'ダンス・舞台公演向け', nazo:'謎解き・脱出ゲーム向け', study:'ハッカソン・勉強会向け', my:'自分で足した質問', attr:'研究協力セット' };
+
+/* 質問バンク。kind: S5 / R5 / J5（ちょうどいいが真ん中）/ choice（1つ選ぶ）/ multi（いくつでも）/ text（書く） */
+const BANK = [
+  {id:'core_visits',  cat:'core', kind:'choice', title:'このイベントへの参加は何回目ですか？', short:'参加回数', options:['初めて','2〜3回目','4回以上'], core:true},
+  {id:'core_overall', cat:'core', kind:'S5', title:'今回のイベント全体の満足度を教えてください', short:'総合満足度', core:true, star:true},
+  {id:'ops_info',     cat:'ops',  kind:'S5', title:'事前の案内（日時・持ち物など）の分かりやすさ', short:'事前案内の分かりやすさ'},
+  {id:'ops_smooth',   cat:'ops',  kind:'S5', title:'当日の進行のスムーズさ', short:'進行のスムーズさ'},
+  {id:'ops_staff',    cat:'ops',  kind:'S5', title:'スタッフの対応', short:'スタッフの対応'},
+  {id:'venue_access', cat:'venue',kind:'S5', title:'会場へのアクセス（行きやすさ）', short:'会場へのアクセス'},
+  {id:'venue_comfort',cat:'venue',kind:'S5', title:'会場の快適さ（広さ・温度・席）', short:'会場の快適さ'},
+  {id:'time_length',  cat:'plan', kind:'J5', title:'開催時間の長さはどうでしたか？', short:'開催時間の長さ', options:J_TIME},
+  {id:'fee_value',    cat:'plan', kind:'J5', title:'参加費の金額はどうでしたか？', short:'参加費', options:J_FEE},
+  {id:'game_rule',    cat:'game', kind:'S5', title:'大会の形式・ルール', short:'大会形式・ルール', types:['game']},
+  {id:'game_wait',    cat:'game', kind:'J5', title:'試合と試合のあいだの待ち時間はどうでしたか？', short:'試合間の待ち時間', options:J_TIME, types:['game']},
+  {id:'game_call',    cat:'game', kind:'S5', title:'対戦表・呼び出しの分かりやすさ', short:'対戦表・呼び出し', types:['game']},
+  {id:'game_stream',  cat:'game', kind:'S5', title:'配信・観戦のしやすさ', short:'配信・観戦環境', types:['game']},
+  {id:'social_talk',  cat:'social',kind:'S5',title:'他の参加者との交流', short:'参加者との交流', types:['social']},
+  {id:'social_program',cat:'social',kind:'S5',title:'企画の内容', short:'企画内容', types:['social']},
+  {id:'social_food',  cat:'social',kind:'S5',title:'飲食', short:'飲食', types:['social']},
+  {id:'expo_content', cat:'expo', kind:'S5', title:'展示の内容', short:'展示内容', types:['expo']},
+  {id:'expo_flow',    cat:'expo', kind:'S5', title:'会場の動線・見やすさ', short:'動線・見やすさ', types:['expo']},
+  {id:'expo_stay',    cat:'expo', kind:'choice', title:'会場にいた時間はどのくらいですか？', short:'滞在時間', options:['30分未満','30分〜1時間','1〜2時間','2時間以上'], types:['expo']},
+  {id:'music_sound',  cat:'music',kind:'S5', title:'音響（音の聞こえやすさ）', short:'音響', types:['music']},
+  {id:'music_lineup', cat:'music',kind:'S5', title:'出演者・セットリスト', short:'出演者・セトリ', types:['music']},
+  {id:'music_view',   cat:'music',kind:'S5', title:'ステージの見やすさ', short:'ステージの見やすさ', types:['music']},
+  {id:'music_drink',  cat:'music',kind:'S5', title:'ドリンク・物販', short:'ドリンク・物販', types:['music']},
+  {id:'beauty_content',cat:'beauty',kind:'S5',title:'体験・展示の内容', short:'体験の内容', types:['beauty']},
+  {id:'beauty_explain',cat:'beauty',kind:'S5',title:'スタッフの説明の分かりやすさ', short:'説明の分かりやすさ', types:['beauty']},
+  {id:'beauty_photo', cat:'beauty',kind:'S5', title:'写真の撮りやすさ・見た目の楽しさ', short:'写真・見た目', types:['beauty']},
+  {id:'beauty_buy',   cat:'beauty',kind:'choice', title:'紹介された商品・サービスについて', short:'買いたい気持ち', options:['買った・申し込んだ','これから買いたい','今回は見送り','興味がない'], types:['beauty']},
+  {id:'stage_perf',   cat:'stage',kind:'S5', title:'公演の内容', short:'公演の内容', types:['stage']},
+  {id:'stage_view',   cat:'stage',kind:'S5', title:'客席からの見やすさ', short:'客席の見やすさ', types:['stage']},
+  {id:'stage_light',  cat:'stage',kind:'S5', title:'音響・照明', short:'音響・照明', types:['stage']},
+  {id:'stage_guide',  cat:'stage',kind:'S5', title:'パンフレット・場内の案内', short:'パンフ・案内', types:['stage']},
+  {id:'nazo_level',   cat:'nazo', kind:'J5', title:'謎の難しさはどうでしたか？', short:'謎の難しさ', options:J_LEVEL, types:['nazo']},
+  {id:'nazo_story',   cat:'nazo', kind:'S5', title:'物語・世界観', short:'物語・世界観', types:['nazo']},
+  {id:'nazo_hint',    cat:'nazo', kind:'S5', title:'ヒントの出し方', short:'ヒントの出し方', types:['nazo']},
+  {id:'nazo_clear',   cat:'nazo', kind:'choice', title:'クリアできましたか？', short:'クリアできたか', options:['ヒントなしでクリア','ヒントを使ってクリア','あと少しだった','クリアできなかった'], types:['nazo']},
+  {id:'study_learn',  cat:'study',kind:'S5', title:'学べたこと・得られたこと', short:'学べたこと', types:['study']},
+  {id:'study_theme',  cat:'study',kind:'S5', title:'テーマ・お題', short:'テーマ・お題', types:['study']},
+  {id:'study_support',cat:'study',kind:'S5', title:'サポート・メンターの対応', short:'サポートの対応', types:['study']},
+  {id:'study_team',   cat:'study',kind:'S5', title:'チーム作り・ほかの参加者との交流', short:'チーム・交流', types:['study']},
+  {id:'core_return',  cat:'core', kind:'R5', title:'次回も参加したいと思いますか？', short:'次回参加意向', core:true, star:true},
+  {id:'core_source',  cat:'core', kind:'choice', title:'このイベントを最初に知ったきっかけは？', short:'知ったきっかけ', options:['X（旧Twitter）','Discord','大会・募集ページ','公式サイト','知人・友人から聞いた','その他']},
+  {id:'core_good',    cat:'core', kind:'text', title:'良かったところを教えてください', short:'良かった点', core:true, star:true},
+  {id:'core_improve', cat:'core', kind:'text', title:'改善してほしいところを教えてください', short:'改善してほしい点', core:true, star:true},
+  // ---- 研究協力セット（文言・選択肢は変えられません）----
+  {id:'attr_pref',     cat:'attr', kind:'choice', list:true, title:'お住まいの都道府県', short:'居住都道府県', options:PREFS, locked:true},
+  {id:'attr_travel',   cat:'attr', kind:'choice', title:'会場までの移動時間（片道）', short:'移動時間', options:['30分未満','30分〜1時間','1〜2時間','2〜3時間','3時間以上'], locked:true},
+  {id:'attr_transport',cat:'attr', kind:'choice', title:'会場までの主な交通手段', short:'交通手段', options:['電車・バス','新幹線・特急','飛行機','高速バス','車','徒歩・自転車'], locked:true},
+  {id:'attr_stay',     cat:'attr', kind:'choice', title:'宿泊はしましたか？', short:'宿泊', options:['なし（日帰り）','前泊','後泊','前後泊'], locked:true},
+  {id:'attr_companion',cat:'attr', kind:'choice', title:'だれと参加しましたか？', short:'同行者', options:['1人','友達と一緒に','現地で知り合いと合流'], locked:true},
+  {id:'attr_trigger',  cat:'attr', kind:'multi',  title:'参加の決め手（いくつでも）', short:'参加の決め手', options:['誘われた','前回楽しかった','大会形式・ルール','賞品・特典','会場が近い','日程が合った','知り合いが出る'], locked:true},
+  {id:'attr_knows_org',cat:'attr', kind:'choice', title:'運営のことを個人的に知っていましたか？', short:'運営を知っていたか', options:['知っていた','名前だけ知っていた','知らなかった'], locked:true},
+  {id:'attr_decide',   cat:'attr', kind:'choice', title:'参加を決めたのは開催のどのくらい前ですか？', short:'決めた時期', options:['1か月以上前','2週間〜1か月前','1〜2週間前','1週間以内'], locked:true},
+];
+const CONSENT_TITLE = '研究協力アンケートに協力しますか？';
+const CONSENT_OPTS = ['協力する','協力しない'];
+const ATTR_IDS = BANK.filter(q=>q.cat==='attr').map(q=>q.id);
+const BANK_ORDER = BANK.map(q=>q.id);
+
+/* =====================================================================
+   保存まわり
+   ===================================================================== */
+const emptyState = () => ({ v:1, series:[], rounds:[], custom:[], ui:{ seriesId:null, roundId:null, theme:'light', themeV2:true, guided:false, view:'home', step:1, formStep:0, cmpQ:'core_overall', cmpVisits:'all', cmpConsent:'all', cmpRound:null, cmpUnit:null, cmpGroup:'each', cmpStd:false, cmpClean:false, cmpMode:'series', cmpSeries:null, cmpPeriod:'latest', cmpType:'all' } });
+let state = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY)); if(s && s.v===1){ s.ui = Object.assign(emptyState().ui, s.ui||{}); s.custom=s.custom||[]; return s; } }catch(e){}
+  return emptyState();
+}
+function save(){
+  try{ localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ toast('保存できませんでした。ブラウザの空きが足りないかもしれません。「その他」からバックアップを書き出してください。'); }
+}
+const uid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (sel, el=document) => el.querySelector(sel);
+const $$ = (sel, el=document) => [...el.querySelectorAll(sel)];
+
+/* =====================================================================
+   データの取り出し
+   ===================================================================== */
+function Q(id){ return BANK.find(q=>q.id===id) || state.custom.find(q=>q.id===id) || null; }
+function optionsOf(q){ if(!q) return []; if(q.kind==='S5'||q.kind==='R5') return SCALES[q.kind].labels; return q.options||[]; }
+function isScale(q){ return q && (q.kind==='S5'||q.kind==='R5'||q.kind==='J5'); }
+function series(id){ return state.series.find(s=>s.id===id); }
+function round(id){ return state.rounds.find(r=>r.id===id); }
+function roundsOf(sid){ return state.rounds.filter(r=>r.seriesId===sid).sort((a,b)=>a.no-b.no); }
+function curSeries(){ return series(state.ui.seriesId) || null; }
+function curRound(){ const r = round(state.ui.roundId); return (r && r.seriesId===state.ui.seriesId) ? r : null; }
+function prevRound(r){ const list = roundsOf(r.seriesId).filter(x=>x.no<r.no); return list[list.length-1]||null; }
+function roundLabel(r){ return '第'+r.no+'回' + (r.date ? '（'+fmtDate(r.date)+'）' : ''); }
+function fmtDate(d){ if(!d) return ''; const m = d.split('-'); return m.length===3 ? (+m[1])+'/'+(+m[2]) : d; }
+function typeQs(type){ return BANK.filter(q=>q.types && q.types.includes(type)).map(q=>q.id); }
+function sortQids(ids){
+  const pos = id => { const i = BANK_ORDER.indexOf(id); if(i>=0){ const q=Q(id); return q.kind==='text'? 1000+i : (id==='core_return'?900:(id==='core_source'?905:i)); } return 800 + state.custom.findIndex(c=>c.id===id); };
+  return [...new Set(ids)].filter(id=>Q(id)).sort((a,b)=>{ const qa=Q(a), qb=Q(b); const ta = qa.kind==='text'?1:0, tb = qb.kind==='text'?1:0; if(ta!==tb) return ta-tb; return pos(a)-pos(b); });
+}
+function setQids(set, type){
+  const t = typeQs(type);
+  const light = ['core_visits','core_overall','core_return','core_good','core_improve'];
+  if(set==='light') return light;
+  const std = light.concat(['ops_smooth','ops_staff','venue_comfort'], t.slice(0,2));
+  if(set==='standard') return std;
+  return std.concat(['ops_info','time_length','fee_value','core_source'], t.slice(2));
+}
+function estimate(qids, research){
+  let sec = 0, n = 0;
+  qids.forEach(id=>{ const q=Q(id); if(!q) return; n++; sec += q.kind==='text' ? CONFIG.SEC_PER_TEXT : CONFIG.SEC_PER_CHOICE; });
+  let rn = 0, rsec = 0;
+  if(research){ rn = ATTR_IDS.length; rsec = (ATTR_IDS.length + 1) * CONFIG.SEC_PER_CHOICE; }
+  return { n, min: Math.max(1, Math.round(sec/60)), rn, rmin: Math.max(1, Math.round(rsec/60)), totalMin: Math.max(1, Math.round((sec+rsec)/60)) };
+}
+function recommendSet(people){ const p = +people; if(!p) return null; return CONFIG.RECOMMEND.find(x=>p<=x.max).set; }
+const SET_NAMES = { light:'ライト', standard:'スタンダード', full:'しっかり' };
+
+function editSeries(s){
+  const isNew = !s;
+  s = s || { id:uid('s'), name:'', type:'game', organizer:'', contact:'', webUrl:'', projectUrl:'', key:randKey() };
+  openDlg(`<h2>${isNew?'イベントを作る':'イベントの設定'}</h2>
+    <p class="small muted">イベント＝毎回くり返すイベントのまとまり（例：〇〇大会）。回ごとの結果はこの中でくらべます。</p>
+    <div class="stack">
+      <label class="field"><span>イベントの名前（必須）</span><input type="text" id="f-name" value="${esc(s.name)}" placeholder="例：月例ゲーム大会"></label>
+      <label class="field"><span>イベントの種類</span><select id="f-type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${s.type===k?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="field"><span>主催者名（研究協力セットを使うときは必須）</span><input type="text" id="f-org" value="${esc(s.organizer)}" placeholder="例：〇〇運営"></label>
+      <label class="field"><span>問い合わせ先（研究協力セットを使うときは必須）</span><input type="text" id="f-contact" value="${esc(s.contact)}" placeholder="例：XのアカウントやDiscordのID、メール"></label>
+    </div>
+    <div class="dlg-foot">${isNew?'':'<button class="danger" data-a="del">このイベントを消す</button>'}<button class="ghost" data-a="cancel">やめる</button><button class="primary" data-a="ok">${isNew?'作る':'保存する'}</button></div>`, el=>{
+    $('[data-a=cancel]',el).onclick=closeDlg;
+    $('[data-a=ok]',el).onclick=()=>{
+      const name = $('#f-name').value.trim(); if(!name){ $('#f-name').focus(); toast('名前を入れてください'); return; }
+      const typeChanged = !isNew && s.type !== $('#f-type').value;
+      Object.assign(s, { name, type:$('#f-type').value, organizer:$('#f-org').value.trim(), contact:$('#f-contact').value.trim() });
+      if(isNew){ state.series.push(s); state.ui.seriesId = s.id; state.ui.roundId=null; state.ui.view='event'; }
+      if(!(s.organizer&&s.contact)) roundsOf(s.id).forEach(r=>{ if(!r.responses.length) r.research=false; });
+      save(); closeDlg(); render();
+      if(isNew){ toast('イベントを作りました。次は「＋ 新しい回」です'); newRound(s); }
+      else if(typeChanged) toast('種類を変えました。セットの中身も変わります');
+    };
+    const del = $('[data-a=del]',el);
+    if(del) del.onclick=async()=>{
+      const n = roundsOf(s.id).length;
+      if(!(await askConfirm(`「${s.name}」と、その中の${n}回分のデータを全部消しますか？元に戻せません。`, '全部消す', true))) return;
+      state.rounds = state.rounds.filter(r=>r.seriesId!==s.id); state.series = state.series.filter(x=>x.id!==s.id);
+      state.ui.seriesId = null; state.ui.roundId = null; state.ui.view='home';
+      save(); render(); toast('消しました');
+    };
+    setTimeout(()=>$('#f-name').focus(), 50);
+  });
+}
+function randKey(){ const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+
+function newRound(s){
+  const rs = roundsOf(s.id); const last = rs[rs.length-1];
+  const make = copy => {
+    const r = { id:uid('r'), seriesId:s.id, no:(last?last.no:0)+1, date:'', start:'', venue:'', address:'', lat:'', lng:'', fee:'', capacity:'', participants:'', recruitStart:'',
+      qids: copy&&last ? last.qids.slice() : sortQids(setQids('standard', s.type)), research: copy&&last ? !!last.research && !!(s.organizer&&s.contact) : false,
+      formUrl:'', flags:{}, responses:[], importedAt:null, createdAt:Date.now() };
+    state.rounds.push(r); save(); closeDlg(); openRound(r.id, 1);
+    toast(copy&&last ? '前の回と同じ質問で作りました' : 'スタンダードのセットで作りました');
+  };
+  if(!last){ make(false); return; }
+  openDlg(`<h2>新しい回を作る</h2><p>どちらで作りますか？</p>
+    <div class="stack"><button class="primary full" data-a="copy">前の回（${esc(roundLabel(last))}）と同じ質問で作る</button>
+    <button class="full" data-a="blank">スタンダードのセットから作る</button></div>
+    <p class="small muted">同じ質問にしておくと、回ごとの変化がそのままグラフになります。</p>
+    <div class="dlg-foot"><button class="ghost" data-a="cancel">やめる</button></div>`, el=>{
+    $('[data-a=copy]',el).onclick=()=>make(true); $('[data-a=blank]',el).onclick=()=>make(false); $('[data-a=cancel]',el).onclick=closeDlg;
+  });
+}
+function editRound(r){
+  const f = (id,label,type,val,ph='') => `<label class="field"><span>${label}</span><input type="${type}" id="${id}" value="${esc(val)}" placeholder="${esc(ph)}" ${type==='number'?'inputmode="decimal"':''}></label>`;
+  openDlg(`<h2>回の情報</h2><p class="small muted">あとから入れてもOK。参加人数を入れると回答率が出ます。場所の情報は地図での分析に使えます。</p>
+    <div class="grid2">
+      ${f('r-no','第何回','number',r.no)}${f('r-date','開催日','date',r.date)}
+      ${f('r-start','開始時刻','time',r.start)}${f('r-fee','参加費（円）','number',r.fee,'1500')}
+      ${f('r-cap','定員（人）','number',r.capacity)}${f('r-part','参加人数（人）','number',r.participants)}
+      ${f('r-recruit','募集開始日','date',r.recruitStart)}${f('r-venue','会場名','text',r.venue)}
+    </div>
+    <div class="stack" style="margin-top:10px">${f('r-addr','会場の住所','text',r.address)}
+    <div class="grid2">${f('r-lat','会場の緯度','number',r.lat,'34.66')}${f('r-lng','会場の経度','number',r.lng,'135.50')}</div>
+    <p class="small muted">緯度・経度は、Googleマップで場所を長押しすると出る数字です。</p>
+    <label class="q"><input type="checkbox" id="r-exclude" ${r.exclude?'checked':''}><span class="qt">この回はくらべない<div class="qm">特別回・テスト回など、いつもとちがう回はグラフや「前の回とくらべて」から外せます（データは消えません）</div></span></label></div>
+    <div class="dlg-foot"><button class="danger" data-a="del">この回を消す</button><button class="ghost" data-a="cancel">やめる</button><button class="primary" data-a="ok">保存する</button></div>`, el=>{
+    $('[data-a=cancel]',el).onclick=closeDlg;
+    $('[data-a=ok]',el).onclick=()=>{
+      const no = parseInt($('#r-no').value,10);
+      if(!no || no<1){ toast('第何回は1以上の数字にしてください'); return; }
+      if(roundsOf(r.seriesId).some(x=>x.id!==r.id && x.no===no)){ toast('第'+no+'回はもうあります'); return; }
+      Object.assign(r,{ no, date:$('#r-date').value, start:$('#r-start').value, fee:$('#r-fee').value, capacity:$('#r-cap').value, participants:$('#r-part').value, recruitStart:$('#r-recruit').value, venue:$('#r-venue').value.trim(), address:$('#r-addr').value.trim(), lat:$('#r-lat').value, lng:$('#r-lng').value, exclude:$('#r-exclude').checked });
+      save(); closeDlg(); render(); toast('保存しました');
+    };
+    $('[data-a=del]',el).onclick=async()=>{
+      if(!(await askConfirm(`${roundLabel(r)}を消しますか？${r.responses.length?'取り込んだ回答'+r.responses.length+'件も消えます。':''}`, '消す', true))) return;
+      state.rounds = state.rounds.filter(x=>x.id!==r.id); state.ui.roundId = null; nav('event'); toast('消しました');
+    };
+  });
+}
+function addCustom(r){
+  openDlg(`<h2>質問を自分で足す</h2>
+    <p class="small muted">作った質問は、ほかの回でも同じ形で使えます。くらべられるように、一度作ったら文言は変えられません（消して作り直しはできます）。</p>
+    <div class="stack">
+      <label class="field"><span>質問文</span><input type="text" id="c-title" placeholder="例：景品の内容はどうでしたか？"></label>
+      <label class="field"><span>短い名前（グラフに出ます）</span><input type="text" id="c-short" placeholder="例：景品"></label>
+      <label class="field"><span>答え方</span><select id="c-kind">
+        <option value="S5">満足度（とても不満〜とても満足）</option>
+        <option value="R5">参加したい気持ち（参加しない〜ぜひ参加したい）</option>
+        <option value="choice">1つ選ぶ</option><option value="multi">いくつでも選ぶ</option><option value="text">書いて答える</option></select></label>
+      <label class="field" id="c-opts-wrap" hidden><span>選択肢（1行に1つ）</span><textarea id="c-opts" placeholder="例：&#10;とても良い&#10;ふつう&#10;いまいち"></textarea></label>
+    </div>
+    <div class="dlg-foot"><button class="ghost" data-a="cancel">やめる</button><button class="primary" data-a="ok">足す</button></div>`, el=>{
+    const kind = $('#c-kind'); kind.onchange=()=>{ $('#c-opts-wrap').hidden = !['choice','multi'].includes(kind.value); };
+    $('[data-a=cancel]',el).onclick=closeDlg;
+    $('[data-a=ok]',el).onclick=()=>{
+      const title=$('#c-title').value.trim(); const short=$('#c-short').value.trim()||title.slice(0,14);
+      if(!title){ toast('質問文を入れてください'); return; }
+      const all = BANK.concat(state.custom);
+      if(all.some(q=>q.title===title)||title===CONSENT_TITLE){ toast('同じ質問文がもうあります'); return; }
+      const q = { id:'my_'+Date.now().toString(36), cat:'my', kind:kind.value, title, short };
+      if(['choice','multi'].includes(q.kind)){
+        q.options = [...new Set($('#c-opts').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+        if(q.options.length<2){ toast('選択肢を2つ以上入れてください'); return; }
+        if(q.kind==='multi' && q.options.some(o=>o.includes(', '))){ toast('選択肢に「, 」（カンマとスペース）は使えません'); return; }
+      }
+      state.custom.push(q); r.qids = sortQids(r.qids.concat(q.id)); save(); closeDlg(); render(); toast('質問を足しました');
+    };
+  });
+}
+
+/* ---------- フォームを作るプログラム ---------- */
+function formSpec(s, r){
+  const est = estimate(r.qids, r.research);
+  const items = sortQids(r.qids).map(id=>{ const q=Q(id); return { id, title:q.title, kind:q.kind, options:optionsOf(q), list:!!q.list, required:q.kind!=='text' }; });
+  const spec = {
+    title: `${s.name} 第${r.no}回 アンケート`,
+    sheetName: `第${r.no}回`,
+    description: `所要時間は約${est.min}分です。いただいた回答は、次回以降のイベントをより良くするために使います。` + (s.organizer?`\n主催：${s.organizer}`:''),
+    items,
+  };
+  if(r.research){
+    spec.research = {
+      pageTitle: '研究協力のお願い（任意）',
+      text: `ここからは任意の「研究協力アンケート」です（約2分）。イベント参加者の移動や参加のきっかけを統計的に分析し、イベント運営の改善に役立てることが目的です。回答は統計的に処理し、個人が特定される形で公表することはありません。協力しなくても、アンケート本体の回答には影響しません。\nお問い合わせ：${s.organizer}（${s.contact}）`,
+      consentTitle: CONSENT_TITLE, consentOptions: CONSENT_OPTS,
+      items: ATTR_IDS.map(id=>{ const q=Q(id); return { id, title:q.title, kind:q.kind, options:optionsOf(q), list:!!q.list, required:false }; }),
+    };
+  }
+  return spec;
+}
+function gasScript(s, r){
+  const spec = formSpec(s, r);
+  return `/**
+ * ${CONFIG.APP_NAME}（TSUKINO LAB）が作ったプログラムです。
+ * 「${spec.title}」のGoogleフォームと、回答が集まるスプレッドシートを作ります。
+ * あなたのGoogleアカウントの中だけで動き、回答がほかの人に送られることはありません。
+ *
+ * 使い方：上の「実行する関数」で makeForm を選んで ▶実行 を押す。
+ * 同じイベントの次の回も、この同じプロジェクトに中身を全部貼りかえて使ってください
+ * （回答が同じスプレッドシートにまとまり、「つなぐ」もそのまま使えます）。
+ */
+const KEY = '${s.key}';          // 合言葉（ツールと同じもの。変えないでください）
+const ROUND_ID = '${r.id}';     // この回の番号（変えないでください）
+const SERIES_NAME = ${JSON.stringify(s.name)};
+const FORM = ${JSON.stringify(spec, null, 1)};
+
+function makeForm() {
+  const props = PropertiesService.getScriptProperties();
+  const old = props.getProperty('ROUND_' + ROUND_ID);
+  if (old) {
+    try { FormApp.openById(old); Logger.log('この回のフォームはもう作ってあります：' + FormApp.openById(old).getPublishedUrl() + '\\n作り直したいときは、ツールで新しい回を作ってください。'); return; } catch (e) {}
+  }
+  const form = FormApp.create(FORM.title);
+  form.setDescription(FORM.description);
+  form.setConfirmationMessage('回答ありがとうございました！');
+  form.setProgressBar(true);
+  FORM.items.forEach(function (it) { addItem_(form, it); });
+
+  if (FORM.research) {
+    const rs = FORM.research;
+    form.addPageBreakItem().setTitle(rs.pageTitle).setHelpText(rs.text);
+    const consent = form.addMultipleChoiceItem().setTitle(rs.consentTitle).setRequired(true);
+    const page = form.addPageBreakItem().setTitle('研究協力アンケート');
+    consent.setChoices([
+      consent.createChoice(rs.consentOptions[0], page),
+      consent.createChoice(rs.consentOptions[1], FormApp.PageNavigationType.SUBMIT)
+    ]);
+    rs.items.forEach(function (it) { addItem_(form, it); });
+  }
+
+  // 回答が集まるスプレッドシート（同じイベントは1つにまとめる）
+  let ss = null;
+  const sid = props.getProperty('SHEET_ID');
+  if (sid) { try { ss = SpreadsheetApp.openById(sid); } catch (e) { ss = null; } }
+  const isNewSheet = !ss;
+  if (!ss) { ss = SpreadsheetApp.create(SERIES_NAME + '（アンケート回答）'); props.setProperty('SHEET_ID', ss.getId()); }
+  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+  SpreadsheetApp.flush();
+  Utilities.sleep(2000);
+  ss = SpreadsheetApp.openById(ss.getId());
+  ss.getSheets().forEach(function (sh) {
+    try {
+      const u = sh.getFormUrl();
+      if (u && FormApp.openByUrl(u).getId() === form.getId()) {
+        const name = ss.getSheetByName(FORM.sheetName) ? FORM.sheetName + '_' + Utilities.formatDate(new Date(), 'Asia/Tokyo', 'MMdd_HHmm') : FORM.sheetName;
+        sh.setName(name);
+      }
+    } catch (e) {}
+  });
+  if (isNewSheet && ss.getSheets().length > 1) {
+    ss.getSheets().forEach(function (sh) { if (!sh.getFormUrl() && sh.getLastRow() === 0) { try { ss.deleteSheet(sh); } catch (e) {} } });
+  }
+  props.setProperty('ROUND_' + ROUND_ID, form.getId());
+
+  Logger.log('できました！');
+  Logger.log('■ 回答してもらうURL（参加者に送る）：' + form.getPublishedUrl());
+  Logger.log('■ フォームの編集画面：' + form.getEditUrl());
+  Logger.log('■ 回答が集まるスプレッドシート：' + ss.getUrl());
+}
+
+function addItem_(form, it) {
+  let item;
+  if (it.kind === 'text') {
+    item = form.addParagraphTextItem().setTitle(it.title);
+  } else if (it.kind === 'multi') {
+    item = form.addCheckboxItem().setTitle(it.title).setChoiceValues(it.options);
+  } else if (it.list) {
+    item = form.addListItem().setTitle(it.title).setChoiceValues(it.options);
+  } else {
+    item = form.addMultipleChoiceItem().setTitle(it.title).setChoiceValues(it.options);
+  }
+  item.setRequired(!!it.required);
+}
+
+/* ツールの「最新にする」から呼ばれる部分（ウェブアプリとしてデプロイしたときだけ使います） */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.key !== KEY) return out_({ ok: false, error: '合言葉がちがいます' });
+  const fid = PropertiesService.getScriptProperties().getProperty('ROUND_' + p.round);
+  if (!fid) return out_({ ok: false, error: 'この回のフォームが見つかりません。この回のプログラムを実行しましたか？' });
+  const form = FormApp.openById(fid);
+  const responses = form.getResponses().map(function (r) {
+    const a = {};
+    r.getItemResponses().forEach(function (ir) { a[ir.getItem().getTitle()] = ir.getResponse(); });
+    return { t: r.getTimestamp().toISOString(), a: a };
+  });
+  return out_({ ok: true, title: form.getTitle(), url: form.getPublishedUrl(), responses: responses });
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+`;
+}
+
+/* =====================================================================
+   フォームの見た目（ヘッダー画像を作る）
+   Googleの決まりで、フォームの色や画像はプログラムから変えられないため、
+   ここで画像を作って保存 → フォームの🎨（テーマ）から入れてもらう形にしています。
+   ===================================================================== */
+const LOOK_COLORS = [ ['ばら','#D25C78'],['藤','#6E5BA8'],['紺','#2E4F86'],['空','#3F7FB0'],['深緑','#2F5D45'],['若竹','#3E7D6B'],['胡桃','#B07A52'],['墨','#3A3A42'] ];
+const LOOK_FONTS = { gothic:['ゴシック','"Zen Kaku Gothic New","Noto Sans JP","Noto Sans CJK JP","Hiragino Sans",sans-serif'], mincho:['明朝','"Shippori Mincho B1","Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN",serif'], maru:['丸ゴシック','"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP","Noto Sans CJK JP",sans-serif'] };
+const LOOK_LAYOUTS = { line:'ライン', frame:'額縁', wave:'流れる帯', photo:'写真' };
+const LOOK_TONES = { light:'明るい', dark:'暗い' };
+let lookPhoto = null; // 写真は大きいので保存せず、開いているあいだだけ使う
+function hexRgb(h){ h=h.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); const n=parseInt(h,16); return [n>>16&255, n>>8&255, n&255]; }
+function rgbHex(r){ return '#'+r.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join(''); }
+function mix(a, b, t){ const x=hexRgb(a), y=hexRgb(b); return rgbHex(x.map((v,i)=>v+(y[i]-v)*t)); }
+function rgba(h, a){ const c=hexRgb(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
+function lum(h){ const c=hexRgb(h).map(v=>{ v/=255; return v<=.03928 ? v/12.92 : ((v+.055)/1.055)**2.4; }); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
+function fitContain(img, bw, bh){ const k=Math.min(bw/img.width, bh/img.height); return [img.width*k, img.height*k]; }
+function rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function line(ctx, pts){ ctx.beginPath(); ctx.moveTo(pts[0],pts[1]); for(let i=2;i<pts.length;i+=2) ctx.lineTo(pts[i],pts[i+1]); ctx.stroke(); }
+function dot(ctx, x, y, r){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
+
+/* 色の決め方（テーマの色 c から作る）。明るい＝うすい地に濃い文字、暗い＝濃い地に白い文字 */
+function lookPalette(c, tone){
+  // 暗い地にするとき、テーマの色が明るすぎると沈まないので少し濃くする
+  const base = lum(c) > 0.35 ? mix(c,'#000000',.35) : c;
+  if(tone==='dark') return {
+    bg: mix(base,'#0b0f1f',.62), bg2: mix(base,'#0b0f1f',.42), band: mix(base,'#ffffff',.06),
+    deco: rgba(mix(base,'#ffffff',.55), .55), faint: 'rgba(255,255,255,.05)', gold: '#CDBB86', accent: mix(base,'#b8f2ee',.55),
+    title: '#ffffff', small: mix(base,'#ffffff',.68), badgeBg: rgba(mix(base,'#ffffff',.25), .55), badgeLine: rgba(mix(base,'#ffffff',.6), .7), badgeText: '#ffffff', logoLine: rgba(mix(base,'#ffffff',.6), .7) };
+  return {
+    bg: mix(c,'#ffffff',.92), bg2: mix(c,'#ffffff',.84), band: c,
+    deco: mix(c,'#ffffff',.62), faint: rgba(c,.06), gold: mix(c,'#ffffff',.35), accent: mix(c,'#ffffff',.45),
+    title: mix(c,'#000000',.62), small: mix(c,'#000000',.55), badgeBg: mix(c,'#ffffff',.82), badgeLine: mix(c,'#ffffff',.35), badgeText: mix(c,'#000000',.42), logoLine: mix(c,'#ffffff',.5) };
+}
+
+async function drawHeader(cv, look, txt, logoImg){
+  const ctx = cv.getContext('2d'), W=1600, H=400, c=look.color, fam=LOOK_FONTS[look.font][1];
+  try{ await Promise.all([document.fonts.load(`700 70px ${fam}`, txt.title||'あ'), document.fonts.load(`500 30px ${fam}`, (txt.badge||'')+(txt.note||'')+'あ')]); }catch(e){}
+  const P = lookPalette(c, look.tone); const L = look.layout;
+  ctx.clearRect(0,0,W,H); ctx.lineCap='round'; ctx.lineJoin='round';
+  let tx = 170, right = 1270; // 文字を置く範囲（左はし・右はし）
+  const LOGO = { x:1336, y:124, w:160, h:152 };
+
+  if(L==='line'){
+    ctx.fillStyle = P.bg; ctx.fillRect(0,0,W,H);
+    if(look.tone==='dark'){ ctx.strokeStyle=P.faint; ctx.lineWidth=1; for(let x=100;x<W;x+=100) line(ctx,[x,0,x,H]); for(let y=0;y<H;y+=100) line(ctx,[0,y,W,y]); }
+    ctx.fillStyle = P.band; ctx.fillRect(0,0,96,H);
+    ctx.fillStyle = look.tone==='dark' ? P.gold : mix(c,'#ffffff',.55); ctx.fillRect(96,0,look.tone==='dark'?4:10,H);
+    ctx.strokeStyle = look.tone==='dark' ? rgba(P.gold,.6) : 'rgba(255,255,255,.4)'; ctx.lineWidth=2;
+    line(ctx,[40,0,40,120,70,150,70,260,40,290,40,H]); line(ctx,[16,40,16,200]);
+    ctx.fillStyle = ctx.strokeStyle; dot(ctx,70,150,4); dot(ctx,40,290,4); for(let i=0;i<4;i++) dot(ctx,30,310+i*14,2);
+    // 右の飾り（ロゴのまわりの細い線）
+    ctx.strokeStyle = P.deco; ctx.lineWidth=2;
+    line(ctx,[1240,56,1530,56,1530,330,1290,330]); line(ctx,[1290,330,1260,344]); line(ctx,[1450,18,1560,128]); line(ctx,[1450,380,1580,250]);
+    line(ctx,[1200,284,1330,284]); line(ctx,[1330,230,1330,380]); line(ctx,[1470,20,1470,56]);
+    ctx.fillStyle = P.deco; dot(ctx,1530,56,6); dot(ctx,1530,330,6); [0,1,2,3].forEach(i=>{ dot(ctx,1312+i*14,70,3); dot(ctx,1312+i*14,316,3); });
+    ctx.beginPath(); ctx.arc(1496,104,10,0,Math.PI*2); ctx.stroke();
+    tx = 170;
+  } else if(L==='frame'){
+    ctx.fillStyle = P.bg; ctx.fillRect(0,0,W,H);
+    if(look.tone==='dark'){ ctx.strokeStyle=P.faint; ctx.lineWidth=1; for(let x=-H;x<W;x+=80){ line(ctx,[x,0,x+H,H]); line(ctx,[x+H,0,x,H]); } }
+    const fc = look.tone==='dark' ? P.gold : P.gold; ctx.strokeStyle = fc;
+    const frame = (m, r) => { ctx.beginPath(); ctx.moveTo(m+r,m); ctx.lineTo(W-m-r,m); ctx.arc(W-m,m,r,Math.PI,Math.PI/2,true); ctx.lineTo(W-m,H-m-r); ctx.arc(W-m,H-m,r,-Math.PI/2,Math.PI,true); ctx.lineTo(m+r,H-m); ctx.arc(m,H-m,r,0,-Math.PI/2,true); ctx.lineTo(m,m+r); ctx.arc(m,m,r,Math.PI/2,0,true); ctx.closePath(); ctx.stroke(); };
+    ctx.lineWidth=2.5; frame(38,34); ctx.lineWidth=1.5; frame(50,26);
+    ctx.fillStyle = fc; [[110,30],[W-110,30],[110,H-30],[W-110,H-30]].forEach(([x,y])=>{ for(let i=-1;i<=1;i++) dot(ctx,x+i*10,y,2.2); });
+    [[38,H/2],[W-38,H/2]].forEach(([x,y])=>dot(ctx,x,y,3));
+    ctx.lineWidth=1.2; ctx.strokeStyle = rgba(look.tone==='dark'?P.gold:mix(c,'#ffffff',.35), .7);
+    line(ctx,[1180,86,1262,86]); line(ctx,[1180,96,1262,96]); line(ctx,[1240,74,1240,110]); line(ctx,[1250,74,1250,110]);
+    line(ctx,[1180,304,1262,304]); line(ctx,[1180,314,1262,314]); line(ctx,[1240,292,1240,328]); line(ctx,[1250,292,1250,328]);
+    tx = 112; right = 1200;
+  } else if(L==='wave'){
+    const g = ctx.createLinearGradient(0,0,W,H); g.addColorStop(0, look.tone==='dark'?P.bg:'#ffffff'); g.addColorStop(1, look.tone==='dark'?P.bg2:P.bg2); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    const band = (x0, w, a) => { ctx.fillStyle = look.tone==='dark' ? `rgba(255,255,255,${a*.35})` : rgba(c, a); ctx.beginPath(); ctx.moveTo(x0,H+20); ctx.bezierCurveTo(x0+380,H*.55, x0+700,H*.2, x0+1100,-20); ctx.lineTo(x0+1100+w,-20); ctx.bezierCurveTo(x0+700+w,H*.2, x0+380+w,H*.55, x0+w,H+20); ctx.closePath(); ctx.fill(); };
+    band(300,260,.08); band(560,120,.11); band(760,340,.07); band(1100,500,.10);
+    ctx.strokeStyle = look.tone==='dark' ? P.accent : mix(c,'#ffffff',.55); ctx.lineWidth=2;
+    line(ctx,[1290,130,1430,0]); line(ctx,[930,400,1030,330]); line(ctx,[1230,400,1350,290]);
+    ctx.setLineDash([6,8]); line(ctx,[1020,90,1110,0]); line(ctx,[1090,400,1150,340]); ctx.setLineDash([]);
+    ctx.fillStyle = ctx.strokeStyle; dot(ctx,1020,92,7); dot(ctx,1282,142,7); dot(ctx,1044,320,7); dot(ctx,1142,334,7);
+    if(look.tone==='dark'){ ctx.strokeStyle=rgba(P.accent,.6); ctx.lineWidth=2; ctx.setLineDash([2,8]);
+      line(ctx,[136,56,56,56,56,140]); line(ctx,[56,264,56,344,136,344]); line(ctx,[1464,56,1544,56,1544,140]); line(ctx,[1544,264,1544,344,1464,344]); ctx.setLineDash([]); }
+    tx = 88; right = 1250;
+  } else {
+    if(lookPhoto){ const k=Math.max(W/lookPhoto.width, H/lookPhoto.height); const w=lookPhoto.width*k, h=lookPhoto.height*k; ctx.drawImage(lookPhoto,(W-w)/2,(H-h)/2,w,h); }
+    else { ctx.fillStyle = mix(c,'#000000',.3); ctx.fillRect(0,0,W,H); }
+    const g = ctx.createLinearGradient(0,0,W*0.8,0); g.addColorStop(0,'rgba(10,12,30,.7)'); g.addColorStop(1,'rgba(10,12,30,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = c; ctx.fillRect(0,H-10,W,10);
+    Object.assign(P, { title:'#ffffff', small:'rgba(255,255,255,.88)', badgeBg:'rgba(255,255,255,.18)', badgeLine:'rgba(255,255,255,.6)', badgeText:'#ffffff', logoLine:'rgba(255,255,255,.6)' });
+    tx = 100; right = 1250;
+  }
+
+  // ロゴ（ないときは何も描かない）
+  if(logoImg){
+    const box = L==='wave' ? {x:1392,y:96,w:122,h:122} : (L==='photo' ? {x:1380,y:60,w:150,h:120} : LOGO);
+    if(L!=='photo'){
+      ctx.fillStyle = look.tone==='dark' ? 'rgba(255,255,255,.94)' : '#ffffff'; ctx.strokeStyle = P.logoLine; ctx.lineWidth = 2;
+      rr(ctx, box.x, box.y, box.w, box.h, L==='wave'?18:4); ctx.fill(); ctx.stroke();
+      if(L==='frame'){ ctx.lineWidth=1.2; rr(ctx, box.x+8, box.y+8, box.w-16, box.h-16, 2); ctx.stroke(); }
+    }
+    const pad = L==='photo' ? 0 : 18; const [w,h] = fitContain(logoImg, box.w-pad*2, box.h-pad*2);
+    ctx.drawImage(logoImg, box.x+(box.w-w)/2, box.y+(box.h-h)/2, w, h);
+  }
+
+  // 文字：バッジ → 大きい文字（入りきらないときは小さく → 2行）→ 小さい文字
+  const maxW = right - tx;
+  const setF = (wgt, s) => ctx.font = `${wgt} ${s}px ${fam}`;
+  let size = 72, lines = [txt.title||''];
+  setF(700,size); while(ctx.measureText(lines[0]).width > maxW && size > 54){ size -= 2; setF(700,size); }
+  if(ctx.measureText(lines[0]).width > maxW){
+    const t = lines[0]; let best = Math.ceil(t.length/2);
+    for(let k=0; k<t.length/2; k++){ const a=best+k, b=best-k; if(/[ 　・｜|／/]/.test(t[a]||'')){ best=a+1; break; } if(/[ 　・｜|／/]/.test(t[b]||'')){ best=b+1; break; } }
+    lines = [t.slice(0,best).trim(), t.slice(best).trim()]; size = 60; setF(700,size);
+    while(Math.max(...lines.map(l=>ctx.measureText(l).width)) > maxW && size > 38){ size -= 2; setF(700,size); }
+  }
+  const bH = txt.badge ? 48 : 0, gap1 = txt.badge ? 26 : 0, lh = size*1.25, nH = txt.note ? 32 : 0, gap2 = txt.note ? 20 : 0;
+  const block = bH + gap1 + lh*lines.length + gap2 + nH;
+  let y = (H - block)/2;
+  if(txt.badge){
+    setF(700,28); const bw = ctx.measureText(txt.badge).width + 44;
+    ctx.fillStyle = P.badgeBg; ctx.strokeStyle = P.badgeLine; ctx.lineWidth = 2;
+    rr(ctx, tx, y, bw, bH, L==='line'?8:24); ctx.fill(); if(!(L==='wave'&&look.tone!=='dark')) ctx.stroke();
+    if(L==='wave' && look.tone!=='dark'){ ctx.fillStyle = mix(c,'#000000',.15); rr(ctx, tx, y, bw, bH, 24); ctx.fill(); ctx.fillStyle='#ffffff'; } else ctx.fillStyle = P.badgeText;
+    ctx.textBaseline='middle'; ctx.fillText(txt.badge, tx+22, y+bH/2+1); ctx.textBaseline='alphabetic';
+    y += bH + gap1;
+  }
+  setF(700,size); ctx.fillStyle = P.title;
+  lines.forEach(l=>{ ctx.fillText(l, tx, y + size*0.98); y += lh; });
+  if(txt.note){ setF(500,30); ctx.fillStyle = P.small; ctx.fillText(txt.note, tx+2, y + gap2 + 26, maxW); }
+}
+
+function lookDialog(s, r){
+  s.look = Object.assign({ layout:'line', tone:'light', color:'#D25C78', font:'gothic', title:s.name, logo:null }, s.look||{});
+  const look = s.look; if(!LOOK_LAYOUTS[look.layout]) look.layout='line'; if(!LOOK_TONES[look.tone]) look.tone='light';
+  const txt = { title: look.title, badge: `第${r.no}回 アンケート`, note: look.note!=null ? look.note : (s.organizer ? `${s.organizer} 主催` : '') };
+  let logoImg = null;
+  const chip = (attr, val, label, cur) => `<button class="chip" data-${attr}="${val}" aria-pressed="${cur===val}">${label}</button>`;
+  openDlg(`<h2>フォームの見た目</h2>
+    <p class="small muted">Googleフォームのいちばん上に出す画像（ヘッダー）を作ります。</p>
+    <canvas id="lk-cv" width="1600" height="400" style="width:100%;border-radius:12px;border:1px solid var(--line);margin:8px 0" role="img" aria-label="ヘッダー画像の見本"></canvas>
+    <div class="stack">
+      <div><span class="small muted">型</span><div class="chips">${Object.entries(LOOK_LAYOUTS).map(([k,v])=>chip('ly',k,v,look.layout)).join('')}</div></div>
+      <div><span class="small muted">地の明るさ</span><div class="chips">${Object.entries(LOOK_TONES).map(([k,v])=>chip('tn',k,v,look.tone)).join('')}</div></div>
+      <div><span class="small muted">色</span><div class="chips">${LOOK_COLORS.map(([n,h])=>`<button class="chip" data-col="${h}" aria-pressed="${look.color.toLowerCase()===h.toLowerCase()}"><span class="sw" style="background:${h}"></span>${n}</button>`).join('')}
+        <label class="chip" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">好きな色<input type="color" id="lk-color" value="${esc(look.color)}" style="width:32px;height:28px;border:none;background:none;padding:0"></label></div></div>
+      <div><span class="small muted">文字の形</span><div class="chips">${Object.entries(LOOK_FONTS).map(([k,v])=>chip('ft',k,v[0],look.font)).join('')}</div></div>
+      <label class="field"><span>大きい文字（イベント名）</span><input type="text" id="lk-title" value="${esc(txt.title)}"></label>
+      <div class="grid2">
+        <label class="field"><span>上の札</span><input type="text" id="lk-badge" value="${esc(txt.badge)}"></label>
+        <label class="field"><span>下の小さい文字（なくてもOK）</span><input type="text" id="lk-note" value="${esc(txt.note)}" placeholder="例：〇〇運営 主催"></label>
+      </div>
+      <div class="row">
+        <label class="btn" style="cursor:pointer">ロゴを入れる<input type="file" accept="image/*" class="sr" id="lk-logo"></label>
+        <button class="ghost" id="lk-logo-x" ${look.logo?'':'hidden'}>ロゴを外す</button>
+        <label class="btn" style="cursor:pointer" id="lk-photo-wrap" ${look.layout==='photo'?'':'hidden'}>写真を選ぶ<input type="file" accept="image/*" class="sr" id="lk-photo"></label>
+      </div>
+      <p class="small muted">ロゴは背景が透明なPNGがきれいです。写真は保存されないので、開くたびに選んでください。</p>
+    </div>
+    <details open><summary>フォームへの入れ方（1分）</summary><ol class="steps small">
+      <li>下の「画像を保存」を押す</li>
+      <li>Googleフォームの編集画面を開き、右上の🎨（テーマをカスタマイズ）を押す</li>
+      <li>「ヘッダー」の「画像を選択」→「アップロード」で保存した画像を選ぶ</li>
+      <li>「色」の「＋」を押して <b id="lk-hex">${esc(look.color)}</b> を入れる（背景は一番うすい色がおすすめ）</li>
+      <li>文字のスタイルで、見出しを${look.font==='mincho'?'「Serif」':'「Basic」'}にすると合いやすいです</li></ol></details>
+    <div class="dlg-foot"><button class="ghost" data-a="hexcopy">色の番号をコピー</button><button class="ghost" data-a="close">閉じる</button><button class="primary" data-a="save">画像を保存</button></div>`, async el=>{
+    const cv = $('#lk-cv', el);
+    if(look.logo){ try{ logoImg = await loadImg(look.logo); }catch(e){ logoImg=null; } }
+    const redraw = ()=>{ $('#lk-hex',el).textContent = look.color; drawHeader(cv, look, txt, logoImg); };
+    const pick = (attr, key, after) => $$(`[data-${attr}]`,el).forEach(b=>b.onclick=()=>{ look[key]=b.dataset[attr]; $$(`[data-${attr}]`,el).forEach(x=>x.setAttribute('aria-pressed', x===b)); if(after) after(); save(); redraw(); });
+    pick('ly','layout', ()=>{ $('#lk-photo-wrap',el).hidden = look.layout!=='photo'; });
+    pick('tn','tone'); pick('ft','font');
+    $$('[data-col]',el).forEach(b=>b.onclick=()=>{ look.color=b.dataset.col; $('#lk-color',el).value=look.color; $$('[data-col]',el).forEach(x=>x.setAttribute('aria-pressed', x===b)); save(); redraw(); });
+    $('#lk-color',el).oninput=e=>{ look.color=e.target.value; $$('[data-col]',el).forEach(x=>x.setAttribute('aria-pressed', false)); save(); redraw(); };
+    $('#lk-title',el).oninput=e=>{ txt.title=look.title=e.target.value; save(); redraw(); };
+    $('#lk-badge',el).oninput=e=>{ txt.badge=e.target.value; redraw(); };
+    $('#lk-note',el).oninput=e=>{ txt.note=look.note=e.target.value; save(); redraw(); };
+    const readImg = f => new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>loadImg(fr.result).then(res,rej); fr.onerror=rej; fr.readAsDataURL(f); });
+    $('#lk-logo',el).onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{
+        const img = await readImg(f); const [w,h] = fitContain(img, 400, 400); const t=document.createElement('canvas'); t.width=Math.round(Math.min(w,img.width)); t.height=Math.round(Math.min(h,img.height));
+        t.getContext('2d').drawImage(img,0,0,t.width,t.height); look.logo = t.toDataURL('image/png'); logoImg = await loadImg(look.logo);
+        $('#lk-logo-x',el).hidden=false; save(); redraw(); }catch(_){ toast('画像を読めませんでした'); } e.target.value=''; };
+    $('#lk-logo-x',el).onclick=()=>{ look.logo=null; logoImg=null; $('#lk-logo-x',el).hidden=true; save(); redraw(); };
+    $('#lk-photo',el).onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ lookPhoto = await readImg(f); redraw(); }catch(_){ toast('写真を読めませんでした'); } e.target.value=''; };
+    $('[data-a=close]',el).onclick=closeDlg;
+    $('[data-a=hexcopy]',el).onclick=async()=>toast(await copyText(look.color)?'色の番号をコピーしました：'+look.color:'コピーできませんでした');
+    $('[data-a=save]',el).onclick=async()=>{ await drawHeader(cv, look, txt, logoImg); cv.toBlob(b=>{ if(!b){ toast('保存できませんでした'); return; } const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`フォームのヘッダー_${s.name}.png`.replace(/[\\/:*?"<>|]/g,''); document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); toast('保存しました。フォームの🎨から入れてください'); }, 'image/png'); };
+    redraw();
+  });
+}
+
+async function pull(s, r){
+  toast('取り込んでいます…');
+  const url = s.webUrl + (s.webUrl.includes('?')?'&':'?') + 'key=' + encodeURIComponent(s.key) + '&round=' + encodeURIComponent(r.id);
+  try{
+    const ctrl = new AbortController(); const tm = setTimeout(()=>ctrl.abort(), 25000);
+    const res = await fetch(url, { signal: ctrl.signal }); clearTimeout(tm);
+    const data = await res.json();
+    if(!data.ok){ toast('取り込めませんでした：' + (data.error||'不明なエラー')); return; }
+    if(data.url && !r.formUrl) r.formUrl = data.url;
+    const titles = []; data.responses.forEach(x=>Object.keys(x.a).forEach(k=>{ if(!titles.includes(k)) titles.push(k); }));
+    const rows = data.responses.map(x=>titles.map(t=>{ const v=x.a[t]; return v==null?'':(Array.isArray(v)?v.join(', '):String(v)); }));
+    previewImport(r, [titles].concat(rows), true);
+  }catch(e){
+    toast('つながりませんでした。URLと、デプロイの「アクセスできるユーザー：全員」を確かめてください');
+  }
+}
+
+/* CSVを表にする（""で囲まれた改行・カンマにも対応） */
+function csvToTable(text){
+  text = text.replace(/^﻿/, '');
+  const rows=[]; let row=[], cell='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q=false; } else cell+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(cell); cell=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; }
+    else cell+=c;
+  }
+  if(cell!==''||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(x=>x.trim()!==''));
+}
+const IGNORE_HEADERS = ['タイムスタンプ','Timestamp','メールアドレス','Email Address','スコア','Score'];
+function matchHeader(h){
+  const t = h.trim();
+  if(t===CONSENT_TITLE) return '__consent';
+  const all = BANK.concat(state.custom);
+  const q = all.find(q=>q.title===t);
+  return q ? q.id : null;
+}
+function toCode(q, raw){
+  const v = String(raw).trim(); if(v==='') return null;
+  if(q.kind==='text') return v;
+  const opts = optionsOf(q);
+  if(q.kind==='multi'){ const parts = v.split(/,\s|、|;\s?/).map(x=>x.trim()).filter(Boolean); const codes = parts.map(p=>opts.indexOf(p)+1); return codes.every(c=>c>0) ? codes : (codes.some(c=>c>0)? codes.filter(c=>c>0) : undefined); }
+  let i = opts.indexOf(v); if(i>=0) return i+1;
+  if(isScale(q) && /^[1-5]$/.test(v)) return +v;
+  return undefined; // 合わない答え
+}
+function previewImport(r, table, fromLink=false){
+  if(!table.length){ toast('中身が空のようです'); return; }
+  const head = table[0], body = table.slice(1);
+  if(!body.length){ toast(fromLink?'まだ回答がありません':'回答の行がありません'); return; }
+  const cols = head.map((h,i)=>({ i, h:h.trim(), qid: IGNORE_HEADERS.includes(h.trim()) ? '__skip' : matchHeader(h), auto:true, ref:false }));
+  cols.forEach(c=>{ if(!c.qid) { c.auto=false; c.qid='__skip'; c.unknown=true; } });
+  const allQs = BANK.concat(state.custom);
+  const opt = (c) => `<select data-col="${c.i}"><option value="__skip">使わない</option>${allQs.map(q=>`<option value="${q.id}" ${c.qid===q.id?'selected':''}>${esc(q.short)}（${q.kind==='text'?'書く':q.kind}）</option>`).join('')}</select>`;
+  const unknown = cols.filter(c=>c.unknown);
+  const matched = cols.filter(c=>c.auto && c.qid!=='__skip');
+  openDlg(`<h2>取り込む前の確認</h2>
+    <p><b>${body.length}件</b>の回答があります。質問は<b>${matched.length}個</b>が自動で見つかりました。</p>
+    ${unknown.length?`<div class="stack"><p class="small">次の列は、どの質問か分かりませんでした。昔のアンケートなら、近い質問を選べます（「参考」としてグラフに点線で出ます）。</p>
+      ${unknown.map(c=>`<label class="field"><span>「${esc(c.h.slice(0,60))}」</span>${opt(c)}</label>`).join('')}</div>`:''}
+    ${r.responses.length?`<div class="note" style="margin-top:10px">この回にはもう${r.responses.length}件入っています。取り込むと<b>入れかわります</b>（同じ回答が2回数えられるのを防ぐため）。</div>`:''}
+    <div id="imp-warn" class="small muted" style="margin-top:8px"></div>
+    <div class="dlg-foot"><button class="ghost" data-a="cancel">やめる</button><button class="primary" data-a="ok">取り込む</button></div>`, el=>{
+    const check = ()=>{
+      let bad = 0; const badQs = new Set();
+      cols.forEach(c=>{ const id = $(`[data-col="${c.i}"]`,el)?.value ?? c.qid; if(id==='__skip'||id==='__consent') return; const q=Q(id);
+        body.forEach(row=>{ const v=row[c.i]; if(v!=null && v.trim()!=='' && toCode(q,v)===undefined){ bad++; badQs.add(q.short); } }); });
+      $('#imp-warn').textContent = bad ? `選択肢と合わない答えが${bad}個あります（${[...badQs].join('、')}）。その答えは空として取り込みます。` : '';
+    };
+    $$('select[data-col]',el).forEach(s=>s.onchange=check); check();
+    $('[data-a=cancel]',el).onclick=closeDlg;
+    $('[data-a=ok]',el).onclick=()=>{
+      cols.forEach(c=>{ const s=$(`[data-col="${c.i}"]`,el); if(s){ c.qid=s.value; c.ref = c.qid!=='__skip'; } });
+      const used = cols.filter(c=>c.qid!=='__skip');
+      const dup = used.filter(c=>c.qid!=='__consent').map(c=>c.qid).filter((x,i,a)=>a.indexOf(x)!==i);
+      if(dup.length){ toast('同じ質問が2つの列に選ばれています：'+[...new Set(dup)].map(id=>Q(id).short).join('、')); return; }
+      const responses = body.map(row=>{
+        const a = {}; let consent = null;
+        used.forEach(c=>{ const v=row[c.i]; if(v==null) return;
+          if(c.qid==='__consent'){ const t=v.trim(); consent = t===CONSENT_OPTS[0] ? true : (t===CONSENT_OPTS[1] ? false : null); return; }
+          const code = toCode(Q(c.qid), v); if(code!==undefined && code!==null && !(Array.isArray(code)&&!code.length)) a[c.qid]=code; });
+        if(consent!==true) ATTR_IDS.forEach(id=>delete a[id]);
+        return { a, consent };
+      }).filter(x=>Object.keys(x.a).length);
+      r.responses = responses;
+      r.flags = {};
+      used.forEach(c=>{ if(c.qid==='__consent') return; if(c.ref) r.flags[c.qid]='ref'; });
+      const qs = used.map(c=>c.qid).filter(id=>id!=='__consent' && !ATTR_IDS.includes(id));
+      if(!r.qids.length || qs.some(id=>!r.qids.includes(id))) r.qids = sortQids(r.qids.concat(qs));
+      if(used.some(c=>c.qid==='__consent' || ATTR_IDS.includes(c.qid))) r.research = true;
+      r.importedAt = Date.now(); state.ui.cmpRound = r.id; state.ui.cmpUnit = null; state.ui.step = 4;
+      save(); closeDlg(); render(); toast(responses.length+'件の回答を取り込みました');
+    };
+  });
+}
+
+/* =====================================================================
+   くらべる（集計と「はっきり言えるか」の判断）
+   ===================================================================== */
+// ---- 統計の小さな道具（むずかしい部分はここだけ）----
+function tCrit(df){ // t分布の97.5%点（95%のぶれ幅に使う）
+  const z = 1.959964;
+  if(!isFinite(df) || df > 200) return z;
+  if(df < 1.5) return 12.71; if(df < 2.5) return 4.30;
+  return z + (z**3+z)/(4*df) + (5*z**5+16*z**3+3*z)/(96*df*df);
+}
+function meanStats(vals){
+  const n = vals.length; if(!n) return null;
+  const m = vals.reduce((a,b)=>a+b,0)/n;
+  const v = n>1 ? vals.reduce((a,b)=>a+(b-m)**2,0)/(n-1) : 0;
+  return { n, m, v, se: n>1 ? Math.sqrt(v/n) : null };
+}
+function wilson(x, n){ if(!n) return null; const z=1.96, p=x/n, d=1+z*z/n, c=(p+z*z/(2*n))/d, h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d; return [Math.max(0,c-h), Math.min(1,c+h)]; }
+
+// ---- 気になる回答（全部同じ答え・同じ内容が2回）----
+const flagCache = new WeakMap();
+function flagsOf(r){
+  const key = r.responses.length + ':' + (r.importedAt||0);
+  const c = flagCache.get(r); if(c && c.key===key) return c.flags;
+  const seen = new Set();
+  const flags = r.responses.map(x=>{
+    let f = null;
+    const sc = Object.entries(x.a).filter(([id])=>{ const q=Q(id); return q && (q.kind==='S5'||q.kind==='R5'); }).map(([,v])=>v);
+    if(sc.length>=4 && sc.every(v=>v===sc[0])) f = 'same';
+    const sig = JSON.stringify(x.a);
+    const rich = Object.keys(x.a).length>=6 || Object.values(x.a).some(v=>typeof v==='string' && v.length>=5);
+    if(rich && seen.has(sig)) f = 'dup';
+    seen.add(sig);
+    return f;
+  });
+  flagCache.set(r, {key, flags}); return flags;
+}
+function pickResponses(r, opt={}){
+  const fl = flagsOf(r);
+  return r.responses.filter((x,i)=>{
+    if(state.ui.cmpClean && fl[i]) return false;
+    if(!opt.allVisits && state.ui.cmpVisits!=='all' && String(x.a.core_visits)!==state.ui.cmpVisits) return false;
+    if(state.ui.cmpConsent==='yes' && x.consent!==true) return false;
+    return true;
+  });
+}
+
+// ---- 「見るまとまり」（1回ずつ／3回ずつ／年ごと）----
+function makeUnit(g, label, sub, opt){
+  const qids = [...new Set(g.flatMap(r=>r.qids.concat(r.research?ATTR_IDS:[])))];
+  return { key:g.map(r=>r.id).join('+'), label, sub, rounds:g, qids,
+    resp: g.flatMap(r=>pickResponses(r, opt)), all: g.reduce((t,r)=>t+r.responses.length,0),
+    part: g.every(r=>+r.participants) ? g.reduce((t,r)=>t + +r.participants,0) : null,
+    refQ: q => g.some(r=>r.flags && r.flags[q]==='ref') };
+}
+function usableRounds(sid){ return roundsOf(sid).filter(r=>r.responses.length && !r.exclude); }
+function buildUnits(s, opt={}){
+  const rs = usableRounds(s.id); const mode = state.ui.cmpGroup;
+  let groups = [];
+  if(mode==='three'){ for(let end=rs.length; end>0; end-=3) groups.unshift(rs.slice(Math.max(0,end-3), end)); }
+  else if(mode==='year'){ const m = new Map(); rs.forEach(r=>{ const y = r.date ? r.date.slice(0,4) : '—'; if(!m.has(y)) m.set(y,[]); m.get(y).push(r); }); groups = [...m.values()]; }
+  else groups = rs.map(r=>[r]);
+  return groups.map(g=>{ const a=g[0], b=g[g.length-1];
+    const label = mode==='year' ? (a.date ? a.date.slice(0,4)+'年' : '日付なし') : (g.length===1 ? '第'+a.no+'回' : '第'+a.no+'〜'+b.no+'回');
+    const sub = g.length===1 ? (a.date?fmtDate(a.date):'') : g.length+'回分';
+    return makeUnit(g, label, sub, opt); });
+}
+
+// ---- 数字を出す（平均・割合・ぶれ幅・そろえた値）----
+let STD_W = null; // 「そろえてくらべる」の基準（参加回数ごとの割合）
+function dist(u, qid){
+  const q = Q(qid); const rows = u.resp.filter(x=>x.a[qid]!=null); const n = rows.length;
+  const out = { n, q, ref: u.refQ(qid) };
+  if(!n) return out;
+  if(q.kind==='text'){ out.texts = rows.map(x=>x.a[qid]); return out; }
+  const counts = optionsOf(q).map(()=>0);
+  rows.forEach(x=>{ const v=x.a[qid]; (Array.isArray(v)?v:[v]).forEach(c=>{ if(counts[c-1]!=null) counts[c-1]++; }); });
+  out.counts = counts; out.rates = counts.map(c=>c/n);
+  return out;
+}
+/* which: 'main'＝満足度などは平均・「ちょうどいい」質問はちょうどいいの割合 / 'top2'＝上の2つを選んだ割合 */
+function est(u, qid, which='main'){
+  const q = Q(qid); if(!q || !isScale(q)) return null;
+  const rows = u.resp.filter(x=>x.a[qid]!=null);
+  const isMean = which==='main' && q.kind!=='J5';
+  const C = which==='top2' ? [4,5] : [3];
+  const f = x => isMean ? x.a[qid] : (C.includes(x.a[qid]) ? 1 : 0);
+  const ms = meanStats(rows.map(f)); if(!ms) return null;
+  const r = { kind: isMean?'mean':'prop', n:ms.n, value:ms.m, ref:u.refQ(qid) };
+  if(isMean){ r.se = ms.se; r.ci = ms.se!=null ? [Math.max(1,ms.m-tCrit(ms.n-1)*ms.se), Math.min(5,ms.m+tCrit(ms.n-1)*ms.se)] : null; }
+  else { r.x = Math.round(ms.m*ms.n); r.se = Math.sqrt(ms.m*(1-ms.m)/ms.n); r.ci = wilson(r.x, r.n); }
+  if(state.ui.cmpStd && STD_W && qid!=='core_visits'){
+    const gs = [1,2,3].map(g=>({ g, ms: meanStats(rows.filter(x=>x.a.core_visits===g).map(f)) })).filter(o=>o.ms && STD_W[o.g]>0);
+    if(gs.length>=2){
+      const ws = gs.reduce((t,o)=>t+STD_W[o.g],0); let val=0, vr=0;
+      gs.forEach(o=>{ const w = STD_W[o.g]/ws; val += w*o.ms.m;
+        const vo = isMean ? (o.ms.n>1 ? o.ms.v : ms.v) : (o.ms.m*(1-o.ms.m) || ms.m*(1-ms.m)); vr += w*w*vo/o.ms.n; });
+      const se = Math.sqrt(vr), lim = isMean?[1,5]:[0,1];
+      Object.assign(r, { value:val, se, ci:[Math.max(lim[0],val-1.96*se), Math.min(lim[1],val+1.96*se)], std:true, partial: gs.length<3 });
+    }
+  }
+  return r;
+}
+/* 今(a)と前(b)の差を判断する：up＝はっきり上がった / down＝はっきり下がった / maybe＝差はあるけどまだ言えない / flat＝変わらず */
+function judge(a, b){
+  if(!a || !b || a.n<2 || b.n<2) return null;
+  const d = a.value - b.value; let se, crit = 1.96;
+  if(a.std || b.std){ se = Math.sqrt((a.se||0)**2 + (b.se||0)**2); }
+  else if(a.kind==='mean'){ se = Math.sqrt(a.se**2 + b.se**2); const df = se>0 ? se**4 / (a.se**4/(a.n-1) + b.se**4/(b.n-1) || 1e-9) : 1e9; crit = tCrit(df); }
+  else { const p1=(a.x+1)/(a.n+2), p2=(b.x+1)/(b.n+2); se = Math.sqrt(p1*(1-p1)/(a.n+2) + p2*(1-p2)/(b.n+2)); }
+  const lo = d - crit*se, hi = d + crit*se, small = a.kind==='mean' ? 0.1 : 0.05;
+  const v = lo>0 ? 'up' : (hi<0 ? 'down' : (Math.abs(d)>=small ? 'maybe' : 'flat'));
+  return { v, d };
+}
+const fmtVal = r => r==null ? '—' : (r.kind==='prop' ? Math.round(r.value*100)+'%' : r.value.toFixed(2));
+const pct = x => x==null ? '—' : Math.round(x*100)+'%';
+function judgeHtml(a, b){
+  const j = judge(a, b);
+  if(!j) return `<span class="delta flat">${b?'人数が足りずくらべられません':'前回なし'}</span>`;
+  const t = a.kind==='prop' ? (j.d>=0?'+':'')+Math.round(j.d*100)+'pt' : (j.d>=0?'+':'')+j.d.toFixed(2);
+  if(j.v==='up')   return `<span class="delta up">↑ ${t}<span class="vtag">はっきり上がった</span></span>`;
+  if(j.v==='down') return `<span class="delta down">↓ ${t}<span class="vtag">はっきり下がった</span></span>`;
+  if(j.v==='maybe')return `<span class="delta flat">△ ${t}<span class="vtag">差はあるけど、まだ言えない</span></span>`;
+  return `<span class="delta flat">→ 変わらず</span>`;
+}
+const JUDGE_LEGEND = `<p class="small muted">↑↓＝人数を考えても、はっきり差があると言える ／ △＝差はあるけど、人数が少なくてまだ言えない ／ →＝ほぼ同じ</p>`;
+
+/* 折れ線（SVG）：●＝平均など、縦の線＝ぶれ幅、うすい帯＝ほかの回の範囲 */
+function trendHtml(units, qid, cur){
+  const q = Q(qid); if(!q) return '';
+  if(q.kind==='text') return `<p class="small muted">書いて答える質問はグラフになりません。「書いてもらったこと」で読めます。</p>`;
+  const ds = units.map(u=>({ u, d: u.qids.includes(qid) ? dist(u,qid) : {n:0} }));
+  const small = ds.filter(x=>x.d.n && x.d.n<CONFIG.SMALL_N).length;
+  const smallNote = small ? `<p class="tiny" style="color:var(--bad);margin-top:6px">${CONFIG.SMALL_N}人未満の回があります。数字がぶれやすく、公表には向きません。</p>` : '';
+  if(isScale(q)){
+    const isJ = q.kind==='J5';
+    const pts = units.map(u=>{ const e = u.qids.includes(qid) ? est(u,qid) : null; return { label:u.label, sub:u.sub, e, cur:u===cur }; });
+    const otherVals = pts.filter(p=>!p.cur && p.e && p.e.n>=CONFIG.SMALL_N).map(p=>p.e.value);
+    const band = otherVals.length>=3 ? [Math.min(...otherVals), Math.max(...otherVals)] : null;
+    const svg = lineSvg(pts, isJ ? {min:0,max:1,fmt:v=>Math.round(v*100)+'%',ticks:[0,.5,1]} : {min:1,max:5,fmt:v=>v.toFixed(2),ticks:[1,2,3,4,5]}, band);
+    return `<p class="tiny muted">${isJ?'「ちょうどいい」と答えた人の割合':'平均点（5点満点）'}</p>${svg}
+      <div class="keys"><span><i class="k-dot"></i>${isJ?'ちょうどいいの割合':'平均点'}</span><span><i class="k-bar"></i>ぶれ幅（短いほど確か）</span>${band?'<span><i class="k-band"></i>ほかの回の範囲</span>':''}${pts.some(p=>p.e&&p.e.ref)?'<span><i class="k-ref"></i>参考の回</span>':''}</div>${smallNote}
+      <details style="margin-top:10px"><summary>答えの内訳を見る</summary><div class="in">${distTable(ds.filter(x=>x.d.n), q)}</div></details>`;
+  }
+  return `<p class="tiny muted">${q.kind==='multi'?'選んだ人の割合（いくつでも選べるので、合計は100%をこえます）':'答えの割合'}</p>${smallNote}${distTable(ds.filter(x=>x.d.n), q)}`;
+}
+function lineSvg(pts, o, band){
+  const W=340, H=230, L=38, R=14, T=34, B=48, PAD=30; const iw=W-L-R, ih=H-T-B;
+  const xs = i => pts.length===1 ? L+iw/2 : L + PAD + (iw-PAD*2)*i/(pts.length-1);
+  const ys = v => T + ih*(1-(v-o.min)/(o.max-o.min));
+  let g = '';
+  o.ticks.forEach(t=>{ g+=`<line x1="${L}" x2="${W-R}" y1="${ys(t)}" y2="${ys(t)}" stroke="var(--line)"/><text x="${L-8}" y="${ys(t)+4}" font-size="11" text-anchor="end">${o.fmt(t).replace('.00','')}</text>`; });
+  if(band){ const y1=ys(band[1]), y2=ys(band[0]); g+=`<rect x="${L}" y="${y1}" width="${iw}" height="${Math.max(3,y2-y1)}" fill="var(--greige)" opacity=".28"/>`; }
+  for(let i=1;i<pts.length;i++){ const a=pts[i-1].e, b=pts[i].e; if(!a||!b) continue;
+    g+=`<line x1="${xs(i-1)}" y1="${ys(a.value)}" x2="${xs(i)}" y2="${ys(b.value)}" stroke="var(--mauve)" stroke-width="2.5" ${a.ref||b.ref?'stroke-dasharray="6 5"':''} stroke-linecap="round"/>`; }
+  pts.forEach((p,i)=>{
+    const x = xs(i);
+    g+=`<text x="${x}" y="${H-B+20}" font-size="12" text-anchor="middle" style="fill:var(--ink)" ${p.cur?'font-weight="700"':''}>${esc(p.label)}</text><text x="${x}" y="${H-B+36}" font-size="10" text-anchor="middle">${esc([p.sub, p.e?p.e.n+'人':'なし'].filter(Boolean).join(' ・ '))}</text>`;
+    if(!p.e) return;
+    if(p.e.ci){ const y1=ys(p.e.ci[1]), y2=ys(p.e.ci[0]); g+=`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="var(--greige)" stroke-width="3" stroke-linecap="round"/>`; }
+    g+=`<circle cx="${x}" cy="${ys(p.e.value)}" r="${p.cur?7:5.5}" fill="${p.e.ref?'var(--card)':(p.cur?'var(--accent)':'var(--mauve)')}" stroke="${p.cur?'var(--accent)':'var(--mauve)'}" stroke-width="2.5"/>`;
+    const top = p.e.ci ? ys(p.e.ci[1]) : ys(p.e.value);
+    g+=`<text x="${x}" y="${Math.max(14, top-9)}" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px">${o.fmt(p.e.value)}</text>`;
+  });
+  const desc = pts.map(p=>p.label+' '+(p.e?o.fmt(p.e.value):'なし')).join('、');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}">${g}</svg>`;
+}
+function distTable(ds, q){
+  if(!ds.length) return '<p class="small muted">この質問の回答はまだありません。</p>';
+  const opts = optionsOf(q);
+  return `<div class="scroll-x"><table class="t"><thead><tr><th>答え</th>${ds.map(x=>`<th class="num">${esc(x.u.label)}${x.d.ref?' <span class="badge">参考</span>':''}</th>`).join('')}</tr></thead><tbody>
+    ${opts.map((l,i)=>`<tr><td>${esc(l)}</td>${ds.map(x=>`<td class="num">${pct(x.d.rates[i])}</td>`).join('')}</tr>`).join('')}
+    <tr><td class="muted">答えた人</td>${ds.map(x=>`<td class="num muted">${x.d.n}人</td>`).join('')}</tr></tbody></table></div>`;
+}
+function csvCell(v){ v = v==null?'':String(v); return /[",\n\r]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function toCsv(rows){ return '﻿' + rows.map(r=>r.map(csvCell).join(',')).join('\r\n'); }
+function exportSummary(s, units){
+  const qids = sortQids([...new Set(units.flatMap(u=>u.qids))]).filter(id=>Q(id).kind!=='text');
+  const rows = [['質問ID','質問','見かた'].concat(units.map(u=>u.label+(u.sub?'('+u.sub+')':'')))];
+  rows.push(['','回答数','件'].concat(units.map(u=>u.resp.length)));
+  qids.forEach(id=>{ const q=Q(id);
+    if(isScale(q)){
+      const lab = q.kind==='J5' ? 'ちょうどいいの割合(%)' : '平均点(1-5)';
+      rows.push([id,q.short,lab+(state.ui.cmpStd?'・そろえた値':'')].concat(units.map(u=>{ const e=est(u,id); return e ? (e.kind==='prop'?Math.round(e.value*100):e.value.toFixed(2)) : ''; })));
+      rows.push([id,q.short,'ぶれ幅(下-上)'].concat(units.map(u=>{ const e=est(u,id); return e&&e.ci ? (e.kind==='prop'?Math.round(e.ci[0]*100)+'-'+Math.round(e.ci[1]*100):e.ci[0].toFixed(2)+'-'+e.ci[1].toFixed(2)) : ''; })));
+    }
+    optionsOf(q).forEach((l,i)=>rows.push([id,q.short,l+'(%)'].concat(units.map(u=>{ const d=dist(u,id); return d.rates?Math.round(d.rates[i]*100):''; }))));
+  });
+  download(`${s.name}_集計.csv`, toCsv(rows), 'text/csv'); toast('書き出しました');
+}
+
+function exportResearch(sx){
+  const s = sx || curSeries(); if(!s) return;
+  const rows=[['回答ID','イベント','回','開催日','質問ID','値(コード)','ラベル']];
+  roundsOf(s.id).forEach(r=>r.responses.forEach((x,i)=>{ if(x.consent!==true) return; const rid=r.id+'_'+(i+1);
+    Object.entries(x.a).forEach(([qid,v])=>{ const q=Q(qid); if(!q||q.kind==='text') return; const opts=optionsOf(q);
+      (Array.isArray(v)?v:[v]).forEach(c=>rows.push([rid,s.name,r.no,r.date,qid,c,opts[c-1]||''])); }); }));
+  if(rows.length===1){ toast('研究に協力した人の回答がまだありません'); return; }
+  download(`${s.name}_研究用.csv`, toCsv(rows), 'text/csv'); toast('書き出しました（書いて答える質問は入っていません）');
+}
+function exportMeta(sx){
+  const s = sx || curSeries(); if(!s) return;
+  const rows=[['回ID','イベント','種類','回','開催日','曜日','開始時刻','会場','住所','緯度','経度','参加費','定員','参加人数','回答数','募集開始日']];
+  roundsOf(s.id).forEach(r=>{ const wd = r.date ? '日月火水木金土'[new Date(r.date+'T00:00').getDay()] : '';
+    rows.push([r.id,s.name,TYPES[s.type],r.no,r.date,wd,r.start,r.venue,r.address,r.lat,r.lng,r.fee,r.capacity,r.participants,r.responses.length,r.recruitStart]); });
+  download(`${s.name}_回の情報.csv`, toCsv(rows), 'text/csv'); toast('書き出しました');
+}
+
+function loadSample(){
+  if(state.series.some(x=>x.sample)){ const s=state.series.find(x=>x.sample); state.ui.seriesId=s.id; const rs=roundsOf(s.id); state.ui.roundId=rs[rs.length-1].id; state.ui.cmpRound=null; state.ui.cmpUnit=null; state.ui.cmpMode='series'; save(); openRound(roundsOf(s.id).slice(-1)[0].id, 4); toast('サンプルを開きました'); return; }
+  let seed = 7; const rnd = ()=>{ seed = (seed*16807)%2147483647; return (seed-1)/2147483646; };
+  const pick = w => { const t=w.reduce((a,b)=>a+b,0); let x=rnd()*t; for(let i=0;i<w.length;i++){ x-=w[i]; if(x<0) return i+1; } return w.length; };
+  const s = { id:uid('s'), name:'サンプル：月例ゲーム大会', type:'game', organizer:'サンプル運営', contact:'@sample_ops', webUrl:'', projectUrl:'', key:randKey(), sample:true };
+  state.series.push(s);
+  const base = sortQids(setQids('standard','game').concat(['time_length','core_source']));
+  const goods = ['対戦がたくさんできて楽しかった','スタッフさんが優しかった','配信がきれいだった','初めてでも参加しやすかった','景品がうれしかった','会場が広くて快適'];
+  const bads = ['待ち時間が長かった','呼び出しが聞こえにくかった','会場が少し寒かった','開始が遅れた','飲み物を買える場所が遠い','ルール説明をもっと早く知りたい'];
+  const plan = [
+    { no:1, date:'2026-08-09', n:34, part:48, sat:[1,3,8,14,8], wait:[0,1,9,15,9], research:false },
+    { no:2, date:'2026-10-11', n:41, part:56, sat:[1,2,7,18,13], wait:[0,2,14,16,9], research:true },
+    { no:3, date:'2026-12-06', n:46, part:62, sat:[0,1,6,19,20], wait:[0,2,22,15,7], research:true },
+  ];
+  plan.forEach((p,k)=>{
+    const r = { id:uid('r'), seriesId:s.id, no:p.no, date:p.date, start:'13:00', venue:'サンプル会館', address:'福岡市中央区（例）', lat:'33.59', lng:'130.40', fee:'1500', capacity:'64', participants:String(p.part), recruitStart:'', qids: base.slice(), research:p.research, formUrl:'', flags:{}, responses:[], importedAt:Date.now(), createdAt:Date.now() };
+    for(let i=0;i<p.n;i++){
+      const a = {};
+      a.core_visits = pick(k===0?[6,3,1]:[4,4,3]);
+      a.core_overall = pick(p.sat); a.ops_smooth = pick(p.wait.map((x,j)=>[1,2,8,14,7][j]+k*(j>2?3:0)));
+      a.ops_staff = pick([0,1,5,15,12+k*4]); a.venue_comfort = pick([1,3,10,12,6]);
+      a.game_rule = pick([0,1,6,16,10+k*2]); a.game_wait = pick(p.wait);
+      a.time_length = pick([0,2,20,9,3]); a.core_source = pick([10,8,4,2,6,1]);
+      a.core_return = Math.min(5, Math.max(1, a.core_overall + (rnd()<.3?1:0) - (rnd()<.15?1:0)));
+      if(rnd()<.5) a.core_good = goods[Math.floor(rnd()*goods.length)];
+      if(rnd()<.4) a.core_improve = bads[Math.floor(rnd()*bads.length)];
+      let consent = null;
+      if(p.research){ consent = rnd()<.7; if(consent){ a.attr_pref = pick(PREFS.map((_,j)=>j===39?20:(j===40||j===42||j===12||j===26?3:(j<47?.3:.2)))); a.attr_travel=pick([4,8,6,3,2]); a.attr_transport=pick([12,4,1,2,5,3]); a.attr_stay=pick([18,3,1,1]); a.attr_companion=pick([10,9,4]); a.attr_trigger=[1,2,3,4,5,6,7].filter(()=>rnd()<.3); if(!a.attr_trigger.length) a.attr_trigger=[6]; a.attr_knows_org=pick([5,6,10]); a.attr_decide=pick([6,8,6,3]); } }
+      r.responses.push({ a, consent });
+    }
+    if(k===2){ for(let t=0;t<2;t++){ const a={core_visits:1}; base.forEach(id=>{ const q=Q(id); if(q.kind==='S5'||q.kind==='R5') a[id]=1; if(q.kind==='J5') a[id]=5; }); r.responses.push({a, consent:false}); } } // いたずらっぽい回答の例
+    state.rounds.push(r);
+  });
+  // 2つめのサンプル（少人数の交流会）
+  const s2 = { id:uid('s'), name:'サンプル：ゆる交流会', type:'social', organizer:'サンプル運営', contact:'@sample_ops', webUrl:'', projectUrl:'', key:randKey(), sample:true };
+  state.series.push(s2);
+  const q2 = sortQids(setQids('standard','social'));
+  [{no:1,date:'2026-09-20',n:9,part:14},{no:2,date:'2026-11-15',n:12,part:16}].forEach((p,k)=>{
+    const r = { id:uid('r'), seriesId:s2.id, no:p.no, date:p.date, start:'18:00', venue:'サンプルカフェ', address:'', lat:'', lng:'', fee:'2000', capacity:'16', participants:String(p.part), recruitStart:'', qids:q2.slice(), research:false, formUrl:'', flags:{}, responses:[], importedAt:Date.now(), createdAt:Date.now() };
+    for(let i=0;i<p.n;i++){ const a={};
+      a.core_visits=pick([5,3,2]); a.core_overall=pick([0,1,2,4+k,3]); a.ops_smooth=pick([0,1,3,4,2]); a.ops_staff=pick([0,0,2,5,4]); a.venue_comfort=pick([0,2,3,4,1]);
+      a.social_talk=pick([0,1,2,4,4+k]); a.social_program=pick([0,1,3,4,2]); a.core_return=Math.min(5,Math.max(1,a.core_overall+(rnd()<.3?1:0)));
+      if(rnd()<.7) a.core_good=['少人数で話しやすかった','初めてでも輪に入れた','ごはんがおいしかった','ゲームの時間が楽しかった'][Math.floor(rnd()*4)];
+      if(rnd()<.6) a.core_improve=['自己紹介の時間がほしい','会場が少しせまい','終わりの時間を早めに知りたい','もう少し長くてもいい'][Math.floor(rnd()*4)];
+      r.responses.push({a, consent:null}); }
+    state.rounds.push(r);
+  });
+  state.ui.seriesId = s.id; state.ui.roundId = roundsOf(s.id).slice(-1)[0].id; state.ui.cmpRound=null; state.ui.cmpUnit=null; state.ui.cmpMode='series'; state.ui.cmpQ='core_overall'; state.ui.guided=true;
+  save(); openRound(roundsOf(s.id).slice(-1)[0].id, 4); toast('サンプルを入れました。「その他」からいつでも消せます');
+}
+
+
+/* =====================================================================
+   ロゴ（渦の O）— 3色の帯が重なる形をプログラムで描く
+   ===================================================================== */
+function swirlSvg(){
+  const R=49, r=20, P=(rad,deg)=>{ const a=deg*Math.PI/180; return [(50+rad*Math.cos(a)).toFixed(1),(50+rad*Math.sin(a)).toFixed(1)]; };
+  const cols=['--l1','--l3','--l2','--l1','--l3','--l2','--l1','--l2'];
+  let g='';
+  for(let i=0;i<8;i++){
+    const A=[],B=[];
+    for(let k=0;k<=40;k++){ const u=k/40, ph=i*45+135*u, rA=R-(R-r)*u**2.1, rB=Math.max(r-1, rA-15.5*Math.sin(Math.PI*u)**0.6); A.push(P(rA,ph)); B.push(P(rB,ph)); }
+    g += `<path d="M${A.concat(B.reverse()).map(p=>p.join(' ')).join('L')}Z" fill="var(${cols[i]})" stroke="var(--lg)" stroke-width="1.6" stroke-linejoin="round"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${g}</svg>`;
+}
+const SWIRL = swirlSvg();
+
+/* =====================================================================
+   共通の部品（ダイアログ・お知らせ・コピー・保存）
+   ===================================================================== */
+let toastTimer;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('on'), 3200); }
+function openDlg(html, onMount){ const d=$('#dlg'); $('#dlg-body').innerHTML=html; if(!d.open) d.showModal(); if(onMount) onMount($('#dlg-body')); }
+function closeDlg(){ const d=$('#dlg'); if(d.open) d.close(); }
+$('#dlg').addEventListener('click', e=>{ if(e.target.id==='dlg') closeDlg(); });
+function askConfirm(msg, okLabel='はい', danger=false){
+  return new Promise(res=>{
+    let done=false; const fin=v=>{ if(done) return; done=true; res(v); };
+    openDlg(`<p>${esc(msg)}</p><div class="dlg-foot"><button data-a="no">やめる</button><button class="${danger?'danger':'primary'}" data-a="yes">${esc(okLabel)}</button></div>`, el=>{
+      $('[data-a=no]',el).onclick=()=>{ closeDlg(); fin(false); };
+      $('[data-a=yes]',el).onclick=()=>{ closeDlg(); fin(true); };
+    });
+    $('#dlg').addEventListener('close', ()=>fin(false), {once:true});
+  });
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(_){} ta.remove(); return ok; }
+}
+function download(name, text, type='text/plain'){
+  const blob = new Blob([text], {type: type+';charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 500);
+}
+function applyTheme(){
+  const t = state.ui.theme;
+  const dark = t==='dark';
+  document.documentElement.dataset.echo = dark ? 'dark' : 'light';
+  $('meta[name=theme-color]').content = dark ? '#222025' : '#F4F0EB';
+}
+
+/* 判断の印（↑ はっきり上がった など）を短く出す */
+function markHtml(a, b, withWord=true){
+  const j = judge(a, b);
+  if(!j) return `<span class="j flat">${b?'人数が足りません':'前回なし'}</span>`;
+  const t = a.kind==='prop' ? (j.d>=0?'+':'')+Math.round(j.d*100)+'pt' : (j.d>=0?'+':'')+j.d.toFixed(2);
+  const m = { up:['↑','はっきり上がった'], down:['↓','はっきり下がった'], maybe:['△','差はあるけど、まだ言えない'], flat:['→','変わらず'] }[j.v];
+  if(j.v==='flat') return `<span class="j flat">→ 変わらず</span>`;
+  return `<span class="j ${j.v}">${m[0]} ${t}${withWord?`<small>${m[1]}</small>`:''}</span>`;
+}
+/* しぼりこみを全部外した状態で計算する（ホームやイベント画面の数字用） */
+function plain(fn){ const keep = {v:state.ui.cmpVisits, c:state.ui.cmpConsent, cl:state.ui.cmpClean, s:state.ui.cmpStd};
+  Object.assign(state.ui,{cmpVisits:'all',cmpConsent:'all',cmpClean:false,cmpStd:false});
+  try{ return fn(); } finally { Object.assign(state.ui,{cmpVisits:keep.v,cmpConsent:keep.c,cmpClean:keep.cl,cmpStd:keep.s}); } }
+function overallOf(rs){ return plain(()=>{ const u = makeUnit(rs, '', ''); return est(u,'core_overall'); }); }
+
+/* 回の進み具合：①質問 ②フォーム ③回答 ④結果 */
+const STEPS = ['質問をえらぶ','フォームを作る','回答を入れる','結果を見る'];
+const STEP_SHORT = ['質問','フォーム','回答','結果'];
+function progress(r){
+  const d = [ r.qids.length>0, !!(r.formUrl || r.formMade || r.responses.length), r.responses.length>0, r.responses.length>0 ];
+  const next = !d[0] ? 1 : (!d[1] ? 2 : (!d[2] ? 3 : 4));
+  return { d, next };
+}
+
+/* =====================================================================
+   画面の切り替え
+   ===================================================================== */
+function nav(view, opt={}){ Object.assign(state.ui, opt, {view}); if(view!=='round') state.ui.formStep=0; save(); render(); window.scrollTo(0,0); }
+function openSeries(id){ nav('event', {seriesId:id}); }
+function openRound(id, step){ const r=round(id); if(!r) return; nav('round', {seriesId:r.seriesId, roundId:id, step: step || progress(r).next, formStep:0, cmpRound:id, cmpUnit:null}); }
+function render(){
+  applyTheme();
+  const root = $('#app'); let v = state.ui.view;
+  if(v==='round' && !curRound()) v = curSeries() ? 'event' : 'home';
+  if(v==='event' && !curSeries()) v = 'home';
+  state.ui.view = v;
+  ({home:renderHome, event:renderEvent, round:renderRound, events:renderEventsView, more:renderMore})[v](root);
+  const tab = v==='events' ? 'events' : (v==='more' ? 'more' : 'home');
+  $$('nav.tabs button').forEach(b=> b.dataset.tab===tab ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  $$('[data-go]', document).forEach(b=>b.onclick=()=>nav(b.dataset.go));
+}
+$$('nav.tabs button').forEach(b=>b.addEventListener('click', ()=>nav(b.dataset.tab)));
+
+/* =====================================================================
+   ホーム（イベント一覧）
+   ===================================================================== */
+function renderHome(root){
+  const list = state.series.map(s=>{
+    const rs = usableRounds(s.id); const all = roundsOf(s.id);
+    const last = rs.slice(-1), prev = rs.slice(-2,-1);
+    const a = last.length ? overallOf(last) : null, b = prev.length ? overallOf(prev) : null;
+    return `<li><button class="ev" data-sid="${s.id}">
+      <span><h3>${esc(s.name)}</h3><span class="meta">${esc(TYPES[s.type]||'その他')} ・ 全${all.length}回${last.length?' ・ 最新 '+esc(roundLabel(last[0])):''}${s.sample?' ・ サンプル':''}</span></span>
+      <span class="score">${a?`<span class="num">${a.value.toFixed(2)}</span><span class="tiny muted">総合満足度</span>${b?markHtml(a,b,false):''}`:`<span class="tiny muted">${all.length?'結果はまだ':'回はまだ'}</span>`}</span>
+    </button></li>`; }).join('');
+  root.innerHTML = `<section class="hero"><p class="eyebrow">Events</p><h1>イベント</h1><p class="lead">アンケートを作って、前の回とくらべる。</p></section>
+    <section class="sec">
+      ${state.series.length ? `<ul class="evlist">${list}</ul>` : `<div class="panel empty"><p>まだイベントがありません。</p><p class="small muted" style="margin-top:6px">くり返し開くイベントを1つ作ると、回ごとにアンケートを作ってくらべられます。</p>
+        <div class="row" style="justify-content:center;margin-top:16px"><button class="primary" data-act="new">イベントを作る</button><button data-act="sample">サンプルで試す</button></div></div>`}
+      ${state.series.length ? `<div class="stack" style="margin-top:18px"><button class="primary full" data-act="new">＋ 新しいイベントを作る</button>
+        ${state.series.filter(s=>usableRounds(s.id).length).length>=2?'<button class="full" data-go="events">イベントどうしでくらべる</button>':''}</div>` : ''}
+    </section>`;
+  $$('[data-sid]',root).forEach(b=>b.onclick=()=>openSeries(b.dataset.sid));
+  $$('[data-act=new]',root).forEach(b=>b.onclick=()=>editSeries(null));
+  $$('[data-act=sample]',root).forEach(b=>b.onclick=loadSample);
+}
+
+/* =====================================================================
+   イベントの画面（まとめ＋回の一覧）
+   ===================================================================== */
+function sparkSvg(pts){
+  const W=320, H=100, L=26, R=26, T=24, B=22; const n=pts.length; if(!n) return '';
+  const vals = pts.map(p=>p.v); const mn = Math.min(...vals, 3), mx = Math.max(...vals, 4.5);
+  const xs = i => n===1 ? W/2 : L + (W-L-R)*i/(n-1), ys = v => T + (H-T-B)*(1-(v-mn)/((mx-mn)||1));
+  let g = `<polyline fill="none" stroke="var(--mauve)" stroke-width="2" points="${pts.map((p,i)=>xs(i)+','+ys(p.v)).join(' ')}"/>`;
+  pts.forEach((p,i)=>{ g += `<circle cx="${xs(i)}" cy="${ys(p.v)}" r="${i===n-1?5:3.5}" fill="${i===n-1?'var(--accent)':'var(--card)'}" stroke="var(--accent)" stroke-width="2"/>
+    <text x="${xs(i)}" y="${ys(p.v)-9}" font-size="11" text-anchor="middle" style="fill:var(--ink)">${p.v.toFixed(2)}</text><text x="${xs(i)}" y="${H-4}" font-size="10" text-anchor="middle">${esc(p.l)}</text>`; });
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(pts.map(p=>p.l+' '+p.v.toFixed(2)).join('、'))}">${g}</svg>`;
+}
+/* 開催回の「いまの状態」を1行の文で出す */
+function roundStatus(r, p){
+  if(p.d[2]){
+    const a = overallOf([r]); const pr = usableRounds(r.seriesId).filter(x=>x.no<r.no).slice(-1); const b = pr.length ? overallOf(pr) : null;
+    return `<div class="status"><span class="st-dot done"></span><div><b>結果が出ています</b><span class="tiny muted" style="display:block">回答${r.responses.length}件${a?' ・ 総合満足度 '+a.value.toFixed(2):''}</span></div>${a&&b?markHtml(a,b,false):''}</div>`;
+  }
+  const msg = !p.d[0] ? ['まだ何も決めていません','まずは質問をえらびます'] : (!p.d[1] ? ['質問は決まりました','次はGoogleフォームを作ります'] : ['フォームはできています','回答が集まったら、取り込みます']);
+  return `<div class="status"><span class="st-dot"></span><div><b>${msg[0]}</b><span class="tiny muted" style="display:block">${msg[1]}（${p.next} / 4）</span></div></div>`;
+}
+function renderEvent(root){
+  const s = curSeries(); const rs = roundsOf(s.id); const ur = usableRounds(s.id);
+  const pts = ur.map(r=>({ l:'第'+r.no+'回', v:(overallOf([r])||{}).value })).filter(p=>p.v!=null);
+  const a = ur.length ? overallOf(ur.slice(-1)) : null, b = ur.length>1 ? overallOf(ur.slice(-2,-1)) : null;
+  root.innerHTML = `<p style="margin-top:12px"><button class="link" data-go="home">← イベント一覧</button></p>
+    <section class="hero" style="padding-top:8px"><p class="eyebrow">${esc(TYPES[s.type]||'その他')}</p><h1>${esc(s.name)}</h1>
+      <div class="kv"><span>全${rs.length}回</span>${s.organizer?`<span>主催：${esc(s.organizer)}</span>`:''}<button class="link" data-act="settings">イベントの設定</button></div></section>
+    <section class="sec"><div class="panel">
+      ${a ? `<div class="row" style="align-items:flex-end;justify-content:space-between"><div><p class="tiny muted">総合満足度（最新の回・5点満点）</p><p class="big">${a.value.toFixed(2)}</p></div>${b?markHtml(a,b):''}</div>${pts.length>1?sparkSvg(pts):''}`
+        : `<p class="muted small">回答が入ると、ここに満足度の変化が出ます。</p>`}
+    </div></section>
+    <section class="sec"><div class="sec-head"><div><p class="eyebrow">Rounds</p><h2>開催回</h2></div></div>
+      ${rs.length ? `<ul class="rounds">${rs.slice().reverse().map(r=>{ const p=progress(r);
+        return `<li><div class="head"><b>${esc(roundLabel(r))}</b><span class="tiny muted">${r.exclude?'くらべない回':''}</span></div>
+          ${roundStatus(r, p)}
+          <button class="${p.next===4?'':'primary'} full" data-rid="${r.id}" data-step="${p.next}">${p.next===4?'結果を見る':'次にやること：'+STEPS[p.next-1]}</button></li>`; }).join('')}</ul>`
+        : `<div class="panel empty"><p class="muted">まだ回がありません。</p></div>`}
+      <button class="primary full" style="margin-top:14px" data-act="newround">＋ 新しい回を作る</button>
+    </section>`;
+  $('[data-act=settings]',root).onclick=()=>editSeries(s);
+  $('[data-act=newround]',root).onclick=()=>newRound(s);
+  $$('[data-rid]',root).forEach(b=>b.onclick=()=>openRound(b.dataset.rid, +b.dataset.step));
+}
+
+/* =====================================================================
+   回の画面（①質問 ②フォーム ③回答 ④結果）
+   ===================================================================== */
+function renderRound(root){
+  const s = curSeries(), r = curRound(); const p = progress(r);
+  const step = Math.min(4, Math.max(1, +state.ui.step || p.next));
+  root.innerHTML = `<p style="margin-top:12px"><button class="link" data-act="back">← ${esc(s.name)}</button></p>
+    <section class="hero" style="padding-top:8px"><p class="eyebrow">Round ${r.no}</p><h1>${esc(roundLabel(r))}</h1>
+      <div class="kv">${r.venue?`<span>${esc(r.venue)}</span>`:''}${r.participants?`<span>参加${esc(r.participants)}人</span>`:''}<button class="link" data-act="info">回の情報</button></div></section>
+    <nav class="stepper" aria-label="ステップ">${STEPS.map((t,i)=>`<button data-step="${i+1}" class="${i+1===step?'now':(p.d[i]?'done':'')}" ${i+1===step?'aria-current="step"':''}><i>${p.d[i]&&i+1!==step?'✓':i+1}</i>${STEP_SHORT[i]}</button>`).join('')}</nav>
+    <div id="step"></div>`;
+  $('[data-act=back]',root).onclick=()=>nav('event');
+  $('[data-act=info]',root).onclick=()=>editRound(r);
+  $$('.stepper button',root).forEach(b=>b.onclick=()=>{ state.ui.step=+b.dataset.step; state.ui.formStep=0; save(); render(); });
+  const el = $('#step',root);
+  [stepQuestions, stepForm, stepAnswers, stepResults][step-1](el, s, r);
+}
+function goStep(n){ state.ui.step=n; state.ui.formStep=0; save(); render(); window.scrollTo(0,0); }
+
+/* ① 質問をえらぶ */
+function sameSet(a,b){ return a.length===b.length && a.every(x=>b.includes(x)); }
+function usedQid(id){ return state.rounds.some(r=>r.qids.includes(id)); }
+function questionList(r, s, locked, others=false){
+  const fits = q => !q.types || q.types.includes(s.type);
+  const groups = {};
+  const list = BANK.filter(q=>q.cat!=='attr').filter(q=> others ? !fits(q) : fits(q)).concat(others?[]:state.custom);
+  if(!list.length) return '<p class="small muted">ありません。</p>';
+  list.forEach(q=>{ (groups[q.cat]=groups[q.cat]||[]).push(q); });
+  return Object.keys(groups).map(cat=>`<div class="qgroup"><h4>${esc(CATS[cat]||cat)}</h4>${groups[cat].map(q=>{
+    const kindTxt = q.kind==='text'?'書いて答える':(q.kind==='multi'?'いくつでも選ぶ':(q.kind==='J5'?'ちょうどいいが真ん中':(q.kind==='choice'?'1つ選ぶ':SCALES[q.kind].name)));
+    return `<label class="q ${locked?'off':''}"><input type="checkbox" data-q="${q.id}" ${r.qids.includes(q.id)?'checked':''} ${locked?'disabled':''}>
+      <span class="qt">${esc(q.short||q.title)} ${q.star?'<span class="badge core">基本</span>':''}<span class="qm" style="display:block">${kindTxt}${q.kind==='choice'||q.kind==='multi'?'：'+esc(optionsOf(q).slice(0,4).join('／'))+(optionsOf(q).length>4?'…':''):''}</span></span>
+      ${q.cat==='my'&&!usedQid(q.id)?`<button class="ghost" data-delq="${q.id}">消す</button>`:''}</label>`; }).join('')}</div>`).join('');
+}
+function stepQuestions(el, s, r){
+  const locked = r.responses.length>0;
+  const est_ = estimate(r.qids, r.research);
+  const rec = recommendSet(r.participants || r.capacity);
+  const canResearch = !!(s.organizer && s.contact);
+  const pr = prevRound(r);
+  const nText = r.qids.filter(id=>Q(id)&&Q(id).kind==='text').length;
+  let diff = '';
+  if(pr){ const add = r.qids.filter(id=>!pr.qids.includes(id)), del = pr.qids.filter(id=>!r.qids.includes(id));
+    diff = (add.length||del.length) ? `<div class="info">前の回とのちがい：${add.length?'足した '+add.map(id=>esc((Q(id)||{}).short||id)).join('、'):''}${add.length&&del.length?' ／ ':''}${del.length?'外した '+del.map(id=>esc((Q(id)||{}).short||id)).join('、'):''}</div>`
+      : `<div class="info">前の回と同じ質問です。そのままくらべられます。</div>`; }
+  el.innerHTML = `<div class="wiz"><p class="wiz-n">STEP 1</p><h2>質問をえらぶ</h2>
+    <p class="muted small">セットを選ぶだけで作れます。${rec?`参加${esc(r.participants||r.capacity)}人なら<b>「${SET_NAMES[rec]}」</b>がおすすめです。`:'人数が少ないほど書く質問が活き、多いほど選ぶ質問が向いています。'}</p></div>
+    ${locked?`<div class="note" style="margin-top:14px">この回はもう回答が入っているので、質問は変えられません（前の回とくらべられなくなるのを防ぐため）。変えたいときは新しい回を作ってください。</div>`:''}
+    <div class="sets" style="margin-top:16px">${['light','standard','full'].map(k=>{ const ids=setQids(k,s.type); const e=estimate(ids,false);
+      return `<button class="set" data-set="${k}" aria-pressed="${sameSet(r.qids, sortQids(ids))}" ${locked?'disabled':''}><b>${SET_NAMES[k]}</b><span class="num">${e.n}<small>問</small></span><span class="tiny muted">約${e.min}分</span>${rec===k?'<span class="badge fill">おすすめ</span>':''}</button>`; }).join('')}</div>
+    <div style="margin-top:14px">${diff}</div>
+    <div style="margin-top:8px">
+      <details><summary>質問の中身を見る・変える</summary><div class="in">
+        <p class="tiny muted">「基本」の質問は、ちがう種類のイベントともくらべられる大事な質問です。</p>
+        ${questionList(r, s, locked)}
+        <details><summary>ほかの種類のイベント向けの質問</summary><div class="in">${questionList(r, s, locked, true)}</div></details>
+        <button style="margin-top:12px" data-act="add-custom" ${locked?'disabled':''}>＋ 質問を自分で足す</button></div></details>
+      <details><summary>研究協力セット（任意）</summary><div class="in">
+        <p class="small">住んでいる地域・移動時間・参加の決め手など${ATTR_IDS.length}問（約2分）。答える人は「協力する／しない」を選べます。</p>
+        ${canResearch?'':`<div class="note" style="margin-top:10px">使うには、イベントの設定で「主催者名」と「問い合わせ先」を入れてください。</div>`}
+        <label class="q ${(!canResearch||locked)?'off':''}"><input type="checkbox" data-act="research" ${r.research?'checked':''} ${(!canResearch||locked)?'disabled':''}><span class="qt">研究協力セットを足す</span></label></div></details>
+    </div>
+    <div class="bar-foot"><div class="grow"><span class="num">${est_.n+(r.research?est_.rn:0)}</span>問 ・ 約${est_.totalMin}分<div class="tiny muted">${nText}問が書く質問${nText>2?'（3問以上は回答が減りやすい）':''}</div></div>
+      <button class="primary" data-act="next" ${r.qids.length?'':'disabled'}>${locked?'結果へ':'次へ'}</button></div>`;
+  $$('[data-set]',el).forEach(b=>b.onclick=()=>{ r.qids = sortQids(setQids(b.dataset.set, s.type)); save(); render(); toast(SET_NAMES[b.dataset.set]+'にしました'); });
+  $$('input[data-q]',el).forEach(cb=>cb.onchange=()=>{ const id=cb.dataset.q; r.qids = cb.checked ? sortQids(r.qids.concat(id)) : r.qids.filter(x=>x!==id); save(); keepOpen(()=>render()); });
+  $$('[data-delq]',el).forEach(b=>b.onclick=async e=>{ e.preventDefault(); if(await askConfirm('この質問を消しますか？','消す',true)){ state.custom = state.custom.filter(c=>c.id!==b.dataset.delq); r.qids=r.qids.filter(x=>x!==b.dataset.delq); save(); render(); } });
+  const rs = $('[data-act=research]',el); if(rs) rs.onchange=e=>{ r.research=e.target.checked; save(); keepOpen(()=>render()); };
+  $('[data-act=add-custom]',el).onclick=()=>addCustom(r);
+  $('[data-act=next]',el).onclick=()=>goStep(locked?4:2);
+}
+/* 開いている「＋」の欄を、描き直したあとも開いたままにする */
+function keepOpen(fn){ const open = $$('details').map(d=>d.open); const y = window.scrollY; fn(); $$('details').forEach((d,i)=>{ if(open[i]) d.open=true; }); window.scrollTo(0,y); }
+
+/* ② フォームを作る（1画面に1手順） */
+function stepForm(el, s, r){
+  const code = gasScript(s, r);
+  const fs = Math.min(3, Math.max(0, state.ui.formStep|0));
+  const first = !s.projectUrl;
+  const pages = [
+    { t:'プログラムをコピーする', b:`<p>このボタンで、フォームを作るためのプログラムをコピーします。中身を読む必要はありません。</p>
+        <div class="act"><button class="primary full" data-a="copy">プログラムをコピー</button></div>
+        <details><summary>コピーできないとき</summary><div class="in"><p class="small">「ファイルで保存」して、中身を全部選んでコピーしてください。</p><button style="margin-top:10px" data-a="dl">ファイルで保存</button><pre class="code" style="margin-top:10px">${esc(code)}</pre></div></details>` },
+    { t:'Googleのプログラム画面を開く', b: first
+        ? `<p>Googleの「Apps Script」の画面を開きます。あなたのGoogleアカウントの中だけで動きます。</p>
+           <div class="act"><a class="btn primary full" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Googleで新しく開く</a></div>
+           <p class="tiny muted">開いたら、上の「無題のプロジェクト」を「${esc(s.name)}のアンケート」に変えておくと、次の回から探しやすいです。</p>`
+        : `<p>前の回で使ったプログラム画面を開きます。同じイベントは同じ場所を使うと、回答が1つのスプレッドシートにまとまります。</p>
+           <div class="act"><a class="btn primary full" href="${esc(s.projectUrl)}" target="_blank" rel="noopener">前に使った画面を開く</a></div>
+           <p class="tiny muted"><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">新しく作る場合はこちら</a></p>` },
+    { t:'貼り付けて、実行する', b:`<ol style="padding-left:1.3em;margin:0" class="stack"><li>最初から書いてある文字を<b>全部消して</b>、コピーしたものを貼り付ける</li><li>💾（保存）を押す</li><li>上の関数が「makeForm」になっているのを確かめて <b>▶実行</b></li><li>下の「実行ログ」に、フォームとスプレッドシートのURLが出ます</li></ol>
+        <details style="margin-top:14px"><summary>「承認が必要です」と出たとき（初回だけ）</summary><div class="in small">「権限を確認」→ 自分のアカウント →「このアプリはGoogleで確認されていません」と出たら「詳細」→「（プロジェクト名）（安全ではないページ）に移動」→「許可」。あなた自身のプログラムなので大丈夫です。</div></details>` },
+    { t:'出てきたURLを貼る', b:`<p class="small">実行ログに出たURLを貼っておくと、次からが楽になります（なくても進めます）。</p>
+        <div class="stack" style="margin-top:12px">
+          <label class="field"><span>回答してもらうURL（参加者に送るもの）</span><input type="url" id="m-form" value="${esc(r.formUrl||'')}" placeholder="https://docs.google.com/forms/…"></label>
+          <label class="field"><span>このプログラム画面のURL（次の回で使う）</span><input type="url" id="m-proj" value="${esc(s.projectUrl||'')}" placeholder="https://script.google.com/home/projects/…"></label></div>
+        <div class="act"><button class="primary full" data-a="done">フォームができた</button></div>` },
+  ];
+  const pg = pages[fs];
+  el.innerHTML = `<div class="wiz"><p class="wiz-n">STEP 2 ・ 手順 ${fs+1} / 4</p><h2>${pg.t}</h2>${pg.b}</div>
+    <div class="row" style="margin-top:14px;justify-content:space-between">${fs>0?'<button data-a="prev">← 戻る</button>':'<span></span>'}${fs<3?'<button data-a="nextp">次へ →</button>':''}</div>
+    <div class="panel" style="margin-top:22px"><div class="row"><div class="grow"><h3>フォームの見た目</h3><p class="tiny muted">フォームの上に出す画像を作れます（任意）</p></div><button data-a="look">作る</button></div></div>`;
+  const a = k => $(`[data-a=${k}]`, el);
+  const setFs = n => { state.ui.formStep=n; save(); render(); window.scrollTo(0,0); };
+  if(a('copy')) a('copy').onclick=async()=>{ const ok = await copyText(code); toast(ok?'コピーしました':'コピーできませんでした。「コピーできないとき」を開いてください'); if(ok) setTimeout(()=>setFs(1), 600); };
+  if(a('dl')) a('dl').onclick=()=>download(`ECHO_${s.name}_第${r.no}回.gs.txt`, code);
+  if(a('prev')) a('prev').onclick=()=>setFs(fs-1);
+  if(a('nextp')) a('nextp').onclick=()=>setFs(fs+1);
+  a('look').onclick=()=>lookDialog(s, r);
+  if(a('done')) a('done').onclick=()=>{
+    const p=$('#m-proj').value.trim(), f=$('#m-form').value.trim();
+    if(p && !/^https:\/\/script\.google\.com\//.test(p)){ toast('プログラム画面のURLは https://script.google.com/ で始まります'); return; }
+    s.projectUrl = p || s.projectUrl; r.formUrl = f; r.formMade = true; save(); toast('フォームができました。回答が集まったら取り込みましょう'); goStep(3);
+  };
+}
+
+/* ③ 回答を入れる */
+function stepAnswers(el, s, r){
+  const when = r.importedAt ? new Date(r.importedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+  el.innerHTML = `<div class="wiz"><p class="wiz-n">STEP 3</p><h2>回答を入れる</h2></div>
+    <div class="panel"><p class="tiny muted">いま入っている回答</p><p class="big">${r.responses.length}<small class="small" style="font-family:var(--body)"> 件</small></p>
+      ${when?`<p class="tiny muted">${when} に取り込み</p>`:''}
+      ${r.formUrl?`<button style="margin-top:10px" data-a="copyform">回答してもらうURLをコピー</button>`:''}</div>
+    <div class="choice" style="margin-top:12px">
+      <div class="panel"><h3>CSVで入れる</h3><p class="small muted">スプレッドシートから書き出したファイルを読み込みます。</p>
+        <label class="btn primary full" style="margin-top:12px;cursor:pointer">CSVファイルを選ぶ<input type="file" accept=".csv,text/csv" class="sr" data-a="csv"></label>
+        <details style="margin-top:10px"><summary>CSVの書き出し方</summary><div class="in small"><ol style="padding-left:1.3em;margin:0"><li>回答が集まったスプレッドシートで、この回のタブ（第${r.no}回）を開く</li><li>「ファイル」→「ダウンロード」→「カンマ区切り形式（.csv）」</li></ol><p class="tiny muted" style="margin-top:6px">昔のアンケートのCSVも入れられます。</p></div></details></div>
+      <div class="panel"><h3>ボタンで最新にする</h3>
+        ${s.webUrl?`<p class="small muted">つながっています。押すと新しい回答をまとめて取り込みます。</p><button class="primary full" style="margin-top:12px" data-a="pull">最新にする</button><button class="link" data-a="unlink">つなぐのをやめる</button>`
+        :`<p class="small muted">最初に1回だけ設定すると、次からはボタン1つです。</p>
+          <details style="margin-top:10px"><summary>つなぎ方（最初の1回）</summary><div class="in small"><ol style="padding-left:1.3em;margin:0" class="stack"><li>フォームを作ったプログラム画面で、右上「デプロイ」→「新しいデプロイ」</li><li>歯車 →「ウェブアプリ」</li><li>「次のユーザーとして実行」：自分、「アクセスできるユーザー」：全員 →「デプロイ」</li><li>出てきた「ウェブアプリのURL」を下に貼る</li></ol><p class="tiny muted" style="margin-top:8px">合言葉が入っているので、URLだけ知られても回答は読めません。</p></div></details>
+          <label class="field" style="margin-top:10px"><span>ウェブアプリのURL</span><input type="url" id="i-web" placeholder="https://script.google.com/macros/s/…/exec"></label>
+          <button class="primary full" style="margin-top:12px" data-a="link">つないで最新にする</button>`}</div>
+    </div>
+    ${r.responses.length?`<button class="primary full" style="margin-top:18px" data-a="toresult">結果を見る →</button>`:''}`;
+  const a = k => $(`[data-a=${k}]`, el);
+  if(a('copyform')) a('copyform').onclick=async()=>toast(await copyText(r.formUrl)?'コピーしました':'コピーできませんでした');
+  a('csv').onchange = e => { const f=e.target.files[0]; if(!f) return; const fr=new FileReader(); fr.onload=()=>{ e.target.value=''; previewImport(r, csvToTable(String(fr.result))); }; fr.onerror=()=>toast('ファイルを読めませんでした'); fr.readAsText(f,'UTF-8'); };
+  if(a('link')) a('link').onclick=()=>{ const u=$('#i-web').value.trim(); if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(u)){ toast('「https://script.google.com/macros/s/…/exec」の形のURLを貼ってください'); return; } s.webUrl=u; save(); pull(s, r); };
+  if(a('pull')) a('pull').onclick=()=>pull(s, r);
+  if(a('unlink')) a('unlink').onclick=async()=>{ if(await askConfirm('つなぐのをやめますか？取り込んだ回答はそのまま残ります。')){ s.webUrl=''; save(); render(); } };
+  if(a('toresult')) a('toresult').onclick=()=>goStep(4);
+}
+
+/* ④ 結果を見る */
+function filterCount(){ return (state.ui.cmpGroup!=='each') + (state.ui.cmpVisits!=='all') + (state.ui.cmpConsent!=='all') + !!state.ui.cmpStd + !!state.ui.cmpClean; }
+function stepResults(el, s, r){
+  if(!r.responses.length){ el.innerHTML = `<div class="wiz"><p class="wiz-n">STEP 4</p><h2>結果を見る</h2></div><div class="panel empty"><p class="muted">まだ回答が入っていません。</p><button class="primary" style="margin-top:14px" data-a="go3">回答を入れる</button></div>`; $('[data-a=go3]',el).onclick=()=>goStep(3); return; }
+  if(state.ui.cmpVisits!=='all') state.ui.cmpStd = false;
+  const allResp = usableRounds(s.id).flatMap(x=>pickResponses(x,{allVisits:true}));
+  const vc = [1,2,3].map(g=>allResp.filter(x=>x.a.core_visits===g).length); const vt = vc.reduce((a,b)=>a+b,0);
+  STD_W = vt>=CONFIG.SMALL_N ? {1:vc[0]/vt, 2:vc[1]/vt, 3:vc[2]/vt} : null;
+  const canStd = !!STD_W && state.ui.cmpVisits==='all'; if(!canStd) state.ui.cmpStd = false;
+  let units = buildUnits(s);
+  let cur = units.find(u=>u.rounds.includes(r));
+  if(!cur){ cur = makeUnit([r], '第'+r.no+'回', r.date?fmtDate(r.date):''); units = [cur]; }
+  const idx = units.indexOf(cur), prev = idx>0 ? units[idx-1] : null, others = units.filter(u=>u!==cur);
+  const fN = cur.resp.length;
+  const fl = cur.rounds.flatMap(x=>flagsOf(x)); const nSame = fl.filter(f=>f==='same').length, nDup = fl.filter(f=>f==='dup').length;
+  const allQ = sortQids([...new Set(units.flatMap(u=>u.qids))]);
+  if(!allQ.includes(state.ui.cmpQ)) state.ui.cmpQ = allQ.find(id=>Q(id).kind!=='text') || allQ[0];
+  const o = est(cur,'core_overall'), op = prev && est(prev,'core_overall');
+  const ret = est(cur,'core_return','top2'), retp = prev && est(prev,'core_return','top2');
+  const vis = dist(cur,'core_visits');
+  const rate = cur.part ? cur.all / cur.part : null;
+  const oth = others.map(u=>est(u,'core_overall')).filter(x=>x && x.n>=CONFIG.SMALL_N).map(x=>x.value);
+  const usual = (o && oth.length>=2) ? (()=>{ const mn=Math.min(...oth), mx=Math.max(...oth); return `<div class="tiny muted">ほかの回 ${mn.toFixed(2)}〜${mx.toFixed(2)}</div>` + (o.n>=CONFIG.SMALL_N && (o.value>mx||o.value<mn) ? `<div class="tiny" style="color:var(--bad)">${o.value>mx?'いつもより高い回':'いつもより低い回'}</div>`:''); })() : '';
+  const smallMode = fN < 20;
+  const fc = filterCount();
+  const textQs = sortQids(cur.qids).filter(id=>Q(id)&&Q(id).kind==='text');
+  const textHtml = textQs.length ? `<section class="sec"><div class="sec-head"><div><p class="eyebrow">Voices</p><h2>書いてもらったこと</h2></div></div>${textQs.map(id=>{ const t=dist(cur,id).texts||[];
+      return `<details ${id==='core_improve'||smallMode?'open':''}><summary>${esc(Q(id).short)}（${t.length}件）</summary><div class="in">${t.length?`<ul class="texts">${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="small muted">まだありません</p>'}</div></details>`; }).join('')}</section>` : '';
+  let rankHtml = '';
+  if(prev){
+    const order = {up:0, maybe:1, flat:2, down:3};
+    const items = cur.qids.filter(id=>prev.qids.includes(id) && isScale(Q(id))).map(id=>{ const a=est(cur,id), b=est(prev,id); const j=judge(a,b); return j ? {id,a,b,j} : null; })
+      .filter(Boolean).sort((x,y)=>(order[x.j.v]-order[y.j.v]) || (y.j.d-x.j.d));
+    rankHtml = `<section class="sec"><div class="sec-head"><div><p class="eyebrow">Compare</p><h2>前（${esc(prev.label)}）とくらべて</h2></div>${smallMode?'<span class="badge">参考</span>':''}</div>
+      ${items.length?`<ul class="rank panel">${items.map(it=>`<li><span>${esc(Q(it.id).short)}<span class="tiny muted" style="display:block">${fmtVal(it.b)} → <b>${fmtVal(it.a)}</b></span></span>${markHtml(it.a,it.b)}</li>`).join('')}</ul>`:'<p class="small muted">同じ質問がないか、人数が足りません。</p>'}
+      <p class="legend">↑↓ 人数を考えても、はっきり差がある ／ △ 差はあるけど、人数が少なくてまだ言えない ／ → ほぼ同じ。満足度などは平均点、「ちょうどいい」を聞く質問はちょうどいいと答えた人の割合です。</p></section>`;
+  }
+  const trendSec = `<section class="sec"><div class="sec-head"><div><p class="eyebrow">Trend</p><h2>回ごとの変化</h2></div>${smallMode?'<span class="badge">参考</span>':''}</div>
+    <label class="field"><span>質問</span><select data-role="cmpq">${allQ.map(id=>`<option value="${id}" ${id===state.ui.cmpQ?'selected':''}>${esc(Q(id).short)}${ATTR_IDS.includes(id)?'（研究）':''}</option>`).join('')}</select></label>
+    <div id="trend" class="panel" style="margin-top:12px">${trendHtml(units, state.ui.cmpQ, cur)}</div></section>`;
+  el.innerHTML = `<div class="filterbar"><div><p class="wiz-n">STEP 4</p><h2 style="font-size:24px">結果を見る</h2></div>
+      <button data-a="filter">しぼりこみ${fc?`（${fc}）`:''}</button></div>
+    ${fN < CONFIG.SMALL_N ? `<div class="note">この見方だと${fN}人です（${CONFIG.SMALL_N}人未満）。だれの回答か分かりやすいので、外に出す（公表する）のはやめましょう。</div>`:''}
+    ${cur.rounds.length>1?`<p class="small muted" style="margin:8px 0">${esc(cur.label)}をまとめて見ています</p>`:''}
+    <section class="sec" style="margin-top:12px"><div class="kpis">
+      <div class="kpi"><div class="k">回答数</div><div class="v">${fN}<small> 件</small></div><div class="tiny muted">${rate==null?'参加人数を入れると回答率':'回答率 '+pct(rate)}</div>${rate!=null&&rate<0.3?'<div class="tiny" style="color:var(--bad)">回答率が低め。熱心な人ばかり答えているかも</div>':''}</div>
+      <div class="kpi"><div class="k">総合満足度</div><div class="v">${fmtVal(o)}</div>${o&&o.ci?`<div class="tiny muted">ぶれ幅 ${o.ci[0].toFixed(2)}〜${o.ci[1].toFixed(2)}</div>`:''}${o?markHtml(o,op):''}${usual}</div>
+      <div class="kpi"><div class="k">次回も参加したい</div><div class="v">${fmtVal(ret)}</div>${ret&&ret.ci?`<div class="tiny muted">ぶれ幅 ${pct(ret.ci[0])}〜${pct(ret.ci[1])}</div>`:''}${ret?markHtml(ret,retp):''}</div>
+      <div class="kpi"><div class="k">初めての人</div><div class="v">${vis.rates?pct(vis.rates[0]):'—'}</div><div class="tiny muted">参加回数の質問から</div></div>
+    </div>${state.ui.cmpStd?'<p class="tiny muted" style="margin-top:8px">参加者の中身をそろえた数字です</p>':''}</section>
+    ${smallMode?`<div class="info">回答が20件より少ないので、数字はぶれやすいです。書いてもらったことを先に出しています。</div>`+textHtml+rankHtml+trendSec : rankHtml+trendSec+textHtml}
+    <section class="sec"><button class="full" data-a="export">スプレッドシート用に書き出す</button></section>`;
+  $('[data-a=filter]',el).onclick=()=>filterSheet(s, {nSame, nDup, canStd, hasResearch: roundsOf(s.id).some(x=>x.research)});
+  $('[data-role=cmpq]',el).onchange=e=>{ state.ui.cmpQ=e.target.value; save(); $('#trend').innerHTML=trendHtml(units, state.ui.cmpQ, cur); };
+  $('[data-a=export]',el).onclick=()=>exportSummary(s, units);
+}
+function filterSheet(s, o){
+  const excluded = roundsOf(s.id).filter(r=>r.exclude && r.responses.length);
+  openDlg(`<h2>しぼりこみ</h2><div class="stack">
+    <label class="field"><span>まとめ方</span><select id="f-group"><option value="each">1回ずつ</option><option value="three" ${state.ui.cmpGroup==='three'?'selected':''}>3回ずつまとめる</option><option value="year" ${state.ui.cmpGroup==='year'?'selected':''}>年ごとにまとめる</option></select></label>
+    <label class="field"><span>参加回数</span><select id="f-visits"><option value="all">全員</option>${optionsOf(Q('core_visits')).map((l,i)=>`<option value="${i+1}" ${state.ui.cmpVisits===String(i+1)?'selected':''}>${l}の人だけ</option>`).join('')}</select></label>
+    ${o.hasResearch?`<label class="field"><span>研究協力</span><select id="f-consent"><option value="all">全員</option><option value="yes" ${state.ui.cmpConsent==='yes'?'selected':''}>協力してくれた人だけ</option></select></label>`:''}
+    <label class="q ${o.canStd?'':'off'}"><input type="checkbox" id="f-std" ${state.ui.cmpStd?'checked':''} ${o.canStd?'':'disabled'}><span class="qt">参加者の中身をそろえてくらべる<span class="qm" style="display:block">初めての人とリピーターの割合を、どの回も同じにして計算し直します。${o.canStd?'':'（参加回数の回答が足りないか、参加回数でしぼっているので使えません）'}</span></span></label>
+    ${(o.nSame||o.nDup)?`<label class="q"><input type="checkbox" id="f-clean" ${state.ui.cmpClean?'checked':''}><span class="qt">気になる回答を外す<span class="qm" style="display:block">${o.nSame?'全部同じ答えが'+o.nSame+'件':''}${o.nSame&&o.nDup?'、':''}${o.nDup?'同じ内容が'+o.nDup+'件':''}。いたずらや二重送信かもしれません。</span></span></label>`:''}
+    ${excluded.length?`<p class="tiny muted">「くらべない」にした回：${excluded.map(r=>'第'+r.no+'回').join('、')}（回の情報で戻せます）</p>`:''}
+  </div><div class="dlg-foot"><button data-a="reset">元に戻す</button><button class="primary" data-a="ok">この条件で見る</button></div>`, el=>{
+    $('[data-a=reset]',el).onclick=()=>{ Object.assign(state.ui,{cmpGroup:'each',cmpVisits:'all',cmpConsent:'all',cmpStd:false,cmpClean:false}); save(); closeDlg(); render(); };
+    $('[data-a=ok]',el).onclick=()=>{ state.ui.cmpGroup=$('#f-group').value; state.ui.cmpVisits=$('#f-visits').value; const c=$('#f-consent'); if(c) state.ui.cmpConsent=c.value;
+      state.ui.cmpStd=$('#f-std').checked; const cl=$('#f-clean'); state.ui.cmpClean=cl?cl.checked:false; save(); closeDlg(); render(); };
+  });
+}
+
+/* =====================================================================
+   イベントどうしでくらべる
+   ===================================================================== */
+function renderEventsView(root){
+  state.ui.cmpStd = false;
+  const withData = state.series.filter(s=>usableRounds(s.id).length);
+  const typesHere = [...new Set(withData.map(s=>s.type))];
+  if(state.ui.cmpType!=='all' && !typesHere.includes(state.ui.cmpType)) state.ui.cmpType='all';
+  const pool = withData.filter(s=>state.ui.cmpType==='all' || s.type===state.ui.cmpType);
+  const sel = (state.ui.cmpSeries||pool.map(s=>s.id)).filter(id=>pool.some(s=>s.id===id));
+  let html = `<section class="hero"><p class="eyebrow">Compare</p><h1>イベントどうし</h1><p class="lead">「基本」の質問は、どのイベントでも同じ聞き方なので、そのままくらべられます。</p></section>
+    <section class="sec"><div class="grid2">
+      <label class="field"><span>種類</span><select data-role="etype"><option value="all">すべて</option>${typesHere.map(t=>`<option value="${t}" ${state.ui.cmpType===t?'selected':''}>${esc(TYPES[t])}だけ</option>`).join('')}</select></label>
+      <label class="field"><span>使う回</span><select data-role="period"><option value="latest">それぞれ直近の回</option><option value="all" ${state.ui.cmpPeriod==='all'?'selected':''}>それぞれ全部の回</option></select></label></div>
+      <p class="tiny muted" style="margin:14px 0 8px">くらべるイベント（押すと外せます）</p>
+      <div class="chips">${pool.map(s=>`<button class="chip" data-sid="${s.id}" aria-pressed="${sel.includes(s.id)}">${esc(s.name)}</button>`).join('')||'<span class="small muted">回答が入ったイベントがありません</span>'}</div></section>`;
+  const ss = pool.filter(s=>sel.includes(s.id));
+  if(ss.length<2){ html += `<div class="panel empty"><p class="muted">くらべるには、回答が入ったイベントが2つ以上必要です。</p></div>`; }
+  else {
+    const units = plain(()=>ss.map(s=>{ const rs = usableRounds(s.id); const g = state.ui.cmpPeriod==='all' ? rs : rs.slice(-1); return Object.assign(makeUnit(g, s.name, g.length===1?'第'+g[0].no+'回':g.length+'回分'), {s}); }));
+    const qs = sortQids([...new Set(units.flatMap(u=>u.qids))]).filter(id=>isScale(Q(id)) && units.filter(u=>u.qids.includes(id)).length>=2);
+    const cells = qs.map(id=>({ id, es: units.map(u=>u.qids.includes(id)?est(u,id):null) }));
+    html += `<section class="sec"><div class="panel scroll-x"><table class="t"><thead><tr><th>質問</th>${units.map(u=>`<th class="num">${esc(u.label)}<span class="tiny muted" style="display:block">${esc(TYPES[u.s.type])}・${esc(u.sub)}</span></th>`).join('')}</tr></thead><tbody>
+      <tr><td class="muted">回答数</td>${units.map(u=>`<td class="num">${u.resp.length}件${u.resp.length<CONFIG.SMALL_N?'<span class="tiny" style="display:block;color:var(--bad)">少ない</span>':''}</td>`).join('')}</tr>
+      ${cells.map(c=>{ const vals=c.es.filter(Boolean).map(e=>e.value); const best=Math.max(...vals);
+        return `<tr><td>${esc(Q(c.id).short)}${Q(c.id).star?' <span class="badge core">基本</span>':''}</td>${c.es.map(e=>e?`<td class="num">${e.value===best&&vals.length>1?'<b>':''}${fmtVal(e)}${e.value===best&&vals.length>1?'</b>':''}${e.ci?`<span class="tiny muted" style="display:block">${e.kind==='prop'?pct(e.ci[0])+'〜'+pct(e.ci[1]):e.ci[0].toFixed(2)+'〜'+e.ci[1].toFixed(2)}</span>`:''}</td>`:'<td class="num muted">—</td>').join('')}</tr>`; }).join('')}
+      </tbody></table></div>
+      <p class="legend">太字＝その質問でいちばん高いイベント。下の小さい数字はぶれ幅で、ぶれ幅が重なっているイベントどうしは、差があるとは言えません。</p></section>`;
+  }
+  root.innerHTML = html;
+  const et=$('[data-role=etype]',root); if(et) et.onchange=e=>{ state.ui.cmpType=e.target.value; state.ui.cmpSeries=null; save(); render(); };
+  const pe=$('[data-role=period]',root); if(pe) pe.onchange=e=>{ state.ui.cmpPeriod=e.target.value; save(); render(); };
+  $$('[data-sid]',root).forEach(b=>b.onclick=()=>{ const id=b.dataset.sid; const c=sel.slice(); const i=c.indexOf(id); if(i>=0) c.splice(i,1); else c.push(id); state.ui.cmpSeries=c; save(); render(); });
+}
+
+/* =====================================================================
+   その他
+   ===================================================================== */
+function renderMore(root){
+  const s = curSeries() || state.series[0] || null;
+  root.innerHTML = `<section class="hero"><p class="eyebrow">Settings</p><h1>その他</h1></section>
+    <section class="sec"><div class="sec-head"><h2>表示</h2></div>
+      <div class="chips" role="group" aria-label="明るさ">${[['light','明るい（おすすめ）'],['dark','暗い']].map(([k,v])=>`<button class="chip" data-theme="${k}" aria-pressed="${state.ui.theme===k}">${v}</button>`).join('')}</div></section>
+    <section class="sec"><div class="sec-head"><h2>データを守る</h2></div>
+      <p class="small muted">データはこのブラウザの中だけに入っています。ほかの端末で使うときや、念のための保存に使ってください。回答そのものはスプレッドシートにも残っています。</p>
+      <div class="stack" style="margin-top:12px"><button class="primary full" data-a="backup">バックアップを保存</button>
+      <label class="btn full" style="cursor:pointer">バックアップを読み込む<input type="file" accept=".json,application/json" class="sr" data-a="restore"></label></div></section>
+    <section class="sec"><div class="sec-head"><h2>研究・分析用</h2></div>
+      ${s?`<label class="field"><span>イベント</span><select data-role="xs">${state.series.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+      <div class="stack" style="margin-top:12px"><button class="full" data-a="research">研究用の回答（縦長CSV）</button><button class="full" data-a="meta">回の情報（日時・会場・緯度経度）</button></div>
+      <p class="tiny muted" style="margin-top:8px">研究用には、研究に協力した人の回答だけが入ります。</p>`:'<p class="small muted">イベントを作ると使えます。</p>'}
+      <details style="margin-top:12px"><summary>結果を公表するときのルール</summary><div class="in small"><ul style="padding-left:1.2em;margin:0"><li>出すのは集計した結果だけ</li><li>${CONFIG.SMALL_N}人未満になる集計は出さない（組み合わせで人が分かってしまうため）</li><li>回をまたいで同じ人を追いかけない</li></ul></div></details></section>
+    <section class="sec"><div class="sec-head"><h2>はじめての人へ</h2></div>
+      <div class="stack"><button class="full" data-a="guide">使い方を見る</button><button class="full" data-a="sample">サンプルで試す</button>${state.series.some(x=>x.sample)?'<button class="full" data-a="unsample">サンプルを消す</button>':''}</div></section>
+    <section class="sec"><div class="sec-head"><h2>全部消す</h2></div><p class="small muted">このブラウザのデータを全部消します。スプレッドシートの回答は消えません。</p><button class="danger full" style="margin-top:12px" data-a="wipe">全部消す</button></section>
+    <p class="tiny muted" style="text-align:center;margin:30px 0">ECHO ／ TSUKINO LAB<br>無料・登録なし。データはこの端末とあなたのGoogleアカウントの中だけ。</p>`;
+  const a = k => $(`[data-a=${k}]`, root);
+  $$('[data-theme]',root).forEach(b=>b.onclick=()=>{ state.ui.theme=b.dataset.theme; save(); render(); });
+  a('backup').onclick=()=>{ download(`ECHO_バックアップ_${new Date().toLocaleDateString('sv-SE')}.json`, JSON.stringify(state,null,1), 'application/json'); toast('保存しました'); };
+  a('restore').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const fr=new FileReader(); fr.onload=async()=>{ e.target.value='';
+    try{ const d=JSON.parse(fr.result); if(d.v!==1||!Array.isArray(d.series)||!Array.isArray(d.rounds)) throw 0;
+      if(!(await askConfirm(`イベント${d.series.length}個・回${d.rounds.length}個のバックアップです。今のデータと入れかえますか？`,'入れかえる',true))) return;
+      d.ui = Object.assign(emptyState().ui, d.ui||{}, {guided:true, view:'home'}); d.custom=d.custom||[]; state=d; save(); render(); toast('読み込みました');
+    }catch(_){ toast('ECHOのバックアップではないようです'); } }; fr.readAsText(f); };
+  const xs = $('[data-role=xs]',root); const pickS = () => series(xs.value);
+  if(a('research')) a('research').onclick=()=>exportResearch(pickS());
+  if(a('meta')) a('meta').onclick=()=>exportMeta(pickS());
+  a('guide').onclick=showGuide; a('sample').onclick=loadSample;
+  if(a('unsample')) a('unsample').onclick=()=>{ const ids=state.series.filter(x=>x.sample).map(x=>x.id); state.rounds=state.rounds.filter(r=>!ids.includes(r.seriesId)); state.series=state.series.filter(x=>!x.sample); if(ids.includes(state.ui.seriesId)) state.ui.seriesId=null; save(); render(); toast('サンプルを消しました'); };
+  a('wipe').onclick=async()=>{ if(!(await askConfirm('このブラウザのデータを全部消しますか？元に戻せません。先にバックアップを保存するのがおすすめです。','全部消す',true))) return; const theme=state.ui.theme; state=emptyState(); state.ui.theme=theme; state.ui.guided=true; save(); render(); toast('消しました'); };
+}
+
+/* はじめての案内 */
+function showGuide(){
+  openDlg(`<p class="eyebrow">Welcome</p><h2>ECHOの使い方</h2><p class="small muted">声が響き、次につながる。3ステップで使えます。</p>
+    <div class="guide-step"><span class="n">1</span><div><b>イベントを作る</b><p class="small muted">くり返し開くイベントを1つ登録します。</p></div></div>
+    <div class="guide-step"><span class="n">2</span><div><b>アンケートを作る</b><p class="small muted">質問のセットを選んで、Googleフォームを作ります。回答はあなたのスプレッドシートに集まります。</p></div></div>
+    <div class="guide-step"><span class="n">3</span><div><b>結果を見る</b><p class="small muted">回答を取り込むと、前の回より良くなった所・下がった所が分かります。</p></div></div>
+    <p class="tiny muted">無料・登録なし。データはこの端末と、あなたのGoogleアカウントの中だけに入ります。</p>
+    <div class="dlg-foot"><button data-a="sample">サンプルで試す</button><button class="primary" data-a="start">はじめる</button></div>`, el=>{
+    $('[data-a=sample]',el).onclick=()=>{ closeDlg(); loadSample(); };
+    $('[data-a=start]',el).onclick=()=>{ closeDlg(); if(!state.series.some(x=>!x.sample)) editSeries(null); };
+  });
+  $('#dlg').addEventListener('close', ()=>{ if(!state.ui.guided){ state.ui.guided=true; save(); } }, {once:true});
+}
+
+
+/* ===================================================================== 
+   起動
+   ===================================================================== */
+if(state.ui.theme!=='dark' && state.ui.theme!=='light' || !state.ui.themeV2){ state.ui.theme='light'; state.ui.themeV2=true; save(); }
+applyTheme();
+$('#logo-o').innerHTML = SWIRL;
+if(!['home','event','round','events','more'].includes(state.ui.view)) state.ui.view = 'home';
+render();
+if(!state.ui.guided) showGuide();
+
+</script>
+</body>
+</html>
