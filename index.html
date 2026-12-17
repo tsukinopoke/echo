@@ -104,7 +104,7 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px}
 .logo{display:inline-flex;align-items:center;gap:0;font:600 22px/1 var(--num);color:var(--ink);background:none;border:none;padding:0;min-height:44px;cursor:pointer}
 .logo .wm{letter-spacing:.13em;margin-right:.03em}
-.logo #logo-o{display:inline-flex;width:.96em;height:.96em}
+.logo #logo-o{display:inline-flex;width:var(--o,.9em);height:var(--o,.9em)}
 .logo #logo-o svg{width:100%;height:100%;display:block}
 .logo small{font:500 12px var(--body);letter-spacing:.04em;color:var(--muted);margin-left:16px;padding-left:14px;border-left:1px solid var(--line)}
 </style>
@@ -138,6 +138,14 @@ pre.code{background:var(--soft);border-radius:10px;padding:12px;max-height:180px
 
 <style>
 /* ホーム */
+.home-hero{padding:34px 0 10px}
+.home-hero .mark{right:-80px;top:4px;width:230px;height:230px;opacity:.09}
+.home-hero h1.tag{font-size:clamp(30px,8.4vw,42px);line-height:1.35;position:relative}
+.home-hero .lead{position:relative}
+.home-list{margin-top:14px}
+.ribbon{position:relative;margin:8px -20px 0;height:90px;pointer-events:none}
+.ribbon svg{width:100%;height:100%;display:block}
+.home-list .sech{font:600 26px/1.3 var(--head);padding-bottom:12px;border-bottom:1px solid var(--line)}
 .hero{padding:30px 0 6px;position:relative}
 .mark{position:absolute;right:-90px;top:-40px;width:240px;height:240px;opacity:.12;pointer-events:none;--lg:var(--bg)}
 .mark svg{width:100%;height:100%}
@@ -145,10 +153,19 @@ main{overflow-x:clip}
 .hero .lead{margin-top:10px;color:var(--muted)}
 .evlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
 .evlist li{border-bottom:1px solid var(--line)}
-.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;border:none;border-radius:0;background:transparent;padding:18px 2px;min-height:84px}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:none;border-radius:0;background:transparent;padding:18px 2px;min-height:84px}
 .ev h3{font-size:19px}
 .ev .meta{font-size:13px;color:var(--muted);margin-top:4px}
-.ev .score{text-align:right}
+.ev .score{text-align:right;display:flex;flex-direction:column;align-items:flex-end;min-width:64px}
+.ev-side{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:4px}
+.mini{width:72px;height:26px}
+.tools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px}
+.tools .field{width:auto}
+.tools select{width:auto;min-width:150px}
+.grp{border-top:none;margin-top:10px}
+.grp > summary{border-bottom:1px solid var(--ink);padding-bottom:6px}
+.grp > summary > span:first-child{display:flex;flex-direction:column;gap:6px}
+.grp > summary b{font-family:var(--head);font-size:19px}
 .ev .score .num{font-size:28px;line-height:1}
 .ev .score .tiny{display:block;margin-top:4px}
 /* 判断の印 */
@@ -354,7 +371,8 @@ function roundsOf(sid){ return state.rounds.filter(r=>r.seriesId===sid).sort((a,
 function curSeries(){ return series(state.ui.seriesId) || null; }
 function curRound(){ const r = round(state.ui.roundId); return (r && r.seriesId===state.ui.seriesId) ? r : null; }
 function prevRound(r){ const list = roundsOf(r.seriesId).filter(x=>x.no<r.no); return list[list.length-1]||null; }
-function roundLabel(r){ return '第'+r.no+'回' + (r.date ? '（'+fmtDate(r.date)+'）' : ''); }
+function roundLabel(r){ return (r.title ? r.title : '第'+r.no+'回') + (r.date ? '（'+fmtDateY(r.date)+'）' : ''); }
+function fmtDateY(d){ if(!d) return ''; const m = d.split('-'); return m.length===3 ? m[0]+'/'+(+m[1])+'/'+(+m[2]) : d; }
 function fmtDate(d){ if(!d) return ''; const m = d.split('-'); return m.length===3 ? (+m[1])+'/'+(+m[2]) : d; }
 function typeQs(type){ return BANK.filter(q=>q.types && q.types.includes(type)).map(q=>q.id); }
 function sortQids(ids){
@@ -387,6 +405,7 @@ function editSeries(s){
     <div class="stack">
       <label class="field"><span>イベントの名前（必須）</span><input type="text" id="f-name" value="${esc(s.name)}" placeholder="例：月例ゲーム大会"></label>
       <label class="field"><span>イベントの種類</span><select id="f-type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${s.type===k?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="field"><span>シリーズ・まとめ（任意）</span><input type="text" id="f-group" list="f-groups" value="${esc(s.group||'')}" placeholder="例：〇〇ツアー（各地大会をまとめる）、主催者名など"><datalist id="f-groups">${[...new Set(state.series.map(x=>x.group).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist></label>
       <label class="field"><span>主催者名（研究協力セットを使うときは必須）</span><input type="text" id="f-org" value="${esc(s.organizer)}" placeholder="例：〇〇運営"></label>
       <label class="field"><span>問い合わせ先（研究協力セットを使うときは必須）</span><input type="text" id="f-contact" value="${esc(s.contact)}" placeholder="例：XのアカウントやDiscordのID、メール"></label>
     </div>
@@ -395,7 +414,7 @@ function editSeries(s){
     $('[data-a=ok]',el).onclick=()=>{
       const name = $('#f-name').value.trim(); if(!name){ $('#f-name').focus(); toast('名前を入れてください'); return; }
       const typeChanged = !isNew && s.type !== $('#f-type').value;
-      Object.assign(s, { name, type:$('#f-type').value, organizer:$('#f-org').value.trim(), contact:$('#f-contact').value.trim() });
+      Object.assign(s, { name, type:$('#f-type').value, group:$('#f-group').value.trim(), organizer:$('#f-org').value.trim(), contact:$('#f-contact').value.trim() });
       if(isNew){ state.series.push(s); state.ui.seriesId = s.id; state.ui.roundId=null; state.ui.view='event'; }
       if(!(s.organizer&&s.contact)) roundsOf(s.id).forEach(r=>{ if(!r.responses.length) r.research=false; });
       save(); closeDlg(); render();
@@ -438,6 +457,7 @@ function editRound(r){
   openDlg(`<h2>回の情報</h2><p class="small muted">あとから入れてもOK。参加人数を入れると回答率が出ます。場所の情報は地図での分析に使えます。</p>
     <div class="grid2">
       ${f('r-no','第何回','number',r.no)}${f('r-date','開催日','date',r.date)}
+    </div><div style="margin-top:10px">${f('r-title','回の名前（任意）','text',r.title||'','例：〇〇大会2027、東京大会')}<p class="tiny muted" style="margin-top:4px">年ごとに名前が変わる大会や、ツアーの各地大会なら、ここに名前を入れると一覧にその名前で出ます。</p></div><div class="grid2" style="margin-top:10px">
       ${f('r-start','開始時刻','time',r.start)}${f('r-fee','参加費（円）','number',r.fee,'1500')}
       ${f('r-cap','定員（人）','number',r.capacity)}${f('r-part','参加人数（人）','number',r.participants)}
       ${f('r-recruit','募集開始日','date',r.recruitStart)}${f('r-venue','会場名','text',r.venue)}
@@ -452,7 +472,7 @@ function editRound(r){
       const no = parseInt($('#r-no').value,10);
       if(!no || no<1){ toast('第何回は1以上の数字にしてください'); return; }
       if(roundsOf(r.seriesId).some(x=>x.id!==r.id && x.no===no)){ toast('第'+no+'回はもうあります'); return; }
-      Object.assign(r,{ no, date:$('#r-date').value, start:$('#r-start').value, fee:$('#r-fee').value, capacity:$('#r-cap').value, participants:$('#r-part').value, recruitStart:$('#r-recruit').value, venue:$('#r-venue').value.trim(), address:$('#r-addr').value.trim(), lat:$('#r-lat').value, lng:$('#r-lng').value, exclude:$('#r-exclude').checked });
+      Object.assign(r,{ no, title:$('#r-title').value.trim(), date:$('#r-date').value, start:$('#r-start').value, fee:$('#r-fee').value, capacity:$('#r-cap').value, participants:$('#r-part').value, recruitStart:$('#r-recruit').value, venue:$('#r-venue').value.trim(), address:$('#r-addr').value.trim(), lat:$('#r-lat').value, lng:$('#r-lng').value, exclude:$('#r-exclude').checked });
       save(); closeDlg(); render(); toast('保存しました');
     };
     $('[data-a=del]',el).onclick=async()=>{
@@ -1174,7 +1194,17 @@ function swirlSvg(){
   }
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${g}</svg>`;
 }
-const SWIRL = swirlSvg();
+/* ロゴの O：'D'＝波紋（同心円） / 'B'＝流れる輪 / 'swirl'＝前の渦。ここを書きかえるだけで切りかわります */
+const LOGO_O = 'D';
+let logoN = 0;
+function logoSvg(kind=LOGO_O){
+  const id = 'g'+(++logoN);
+  if(kind==='swirl') return swirlSvg();
+  if(kind==='B') return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--l3)"/><stop offset="1" stop-color="var(--l2)"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="42" fill="none" stroke="url(#${id})" stroke-width="13"/><circle cx="56" cy="47" r="26" fill="none" stroke="var(--l1)" stroke-width="7"/><circle cx="62" cy="44" r="12" fill="none" stroke="var(--l2)" stroke-width="5"/></svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--l1)" stroke-width="10"/><circle cx="50" cy="50" r="28" fill="none" stroke="var(--l2)" stroke-width="7"/><circle cx="50" cy="50" r="14" fill="none" stroke="var(--l3)" stroke-width="6"/></svg>`;
+}
+const SWIRL = logoSvg();
 
 /* =====================================================================
    共通の部品（ダイアログ・お知らせ・コピー・保存）
@@ -1255,25 +1285,69 @@ $$('nav.tabs button').forEach(b=>b.addEventListener('click', ()=>nav(b.dataset.t
 /* =====================================================================
    ホーム（イベント一覧）
    ===================================================================== */
+function eventYears(s){ return [...new Set(roundsOf(s.id).map(r=>(r.date||'').slice(0,4)).filter(Boolean))]; }
+function miniSpark(vals){
+  if(vals.length<2) return '';
+  const W=84, H=34, P=4, mn=Math.min(...vals)-0.05, mx=Math.max(...vals)+0.05;
+  const xs=i=>P+(W-P*2)*i/(vals.length-1), ys=v=>H-P-(H-P*2)*(v-mn)/((mx-mn)||1);
+  return `<svg class="mini" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline fill="none" stroke="var(--mauve)" stroke-width="2" stroke-linejoin="round" points="${vals.map((v,i)=>xs(i)+','+ys(v)).join(' ')}"/><circle cx="${xs(vals.length-1)}" cy="${ys(vals[vals.length-1])}" r="3.5" fill="var(--accent)"/></svg>`;
+}
+function ribbonSvg(){
+  return `<svg viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><defs>
+    <linearGradient id="rb1" x1="0" x2="1"><stop offset="0" stop-color="var(--l2)" stop-opacity="0"/><stop offset=".5" stop-color="var(--l2)" stop-opacity=".42"/><stop offset="1" stop-color="var(--l3)" stop-opacity=".6"/></linearGradient>
+    <linearGradient id="rb2" x1="0" x2="1"><stop offset="0" stop-color="var(--l3)" stop-opacity="0"/><stop offset=".55" stop-color="var(--l3)" stop-opacity=".45"/><stop offset="1" stop-color="var(--l2)" stop-opacity=".3"/></linearGradient>
+    <linearGradient id="rb3" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient></defs>
+    <path d="M0 92 C80 88 140 100 210 74 S330 14 400 18 L400 34 C330 34 290 84 220 96 S90 102 0 100Z" fill="url(#rb2)"/>
+    <path d="M0 98 C100 96 170 86 240 58 S350 30 400 36 L400 42 C350 40 300 66 250 80 S110 102 0 102Z" fill="url(#rb3)"/>
+    <path d="M0 104 C110 102 190 96 260 70 S360 46 400 54 L400 78 C350 70 310 88 260 98 S120 108 0 108Z" fill="url(#rb1)"/>
+  </svg>`;
+}
 function renderHome(root){
-  const list = state.series.map(s=>{
-    const rs = usableRounds(s.id); const all = roundsOf(s.id);
+  const years = [...new Set(state.series.flatMap(eventYears))].sort().reverse();
+  const yr = years.includes(state.ui.homeYear) ? state.ui.homeYear : 'all';
+  const sort = state.ui.homeSort || 'new';
+  const inYear = r => yr==='all' || (r.date||'').startsWith(yr);
+  let items = state.series.filter(s=> yr==='all' || eventYears(s).includes(yr)).map(s=>{
+    const all = roundsOf(s.id).filter(inYear), rs = usableRounds(s.id).filter(inYear);
     const last = rs.slice(-1), prev = rs.slice(-2,-1);
     const a = last.length ? overallOf(last) : null, b = prev.length ? overallOf(prev) : null;
-    return `<li><button class="ev" data-sid="${s.id}">
-      <span><h3>${esc(s.name)}</h3><span class="meta">${esc(TYPES[s.type]||'その他')} ・ 全${all.length}回${last.length?' ・ 最新 '+esc(roundLabel(last[0])):''}${s.sample?' ・ サンプル':''}</span></span>
-      <span class="score">${a?`<span class="num">${a.value.toFixed(2)}</span><span class="tiny muted">総合満足度</span>${b?markHtml(a,b,false):''}`:`<span class="tiny muted">${all.length?'結果はまだ':'回はまだ'}</span>`}</span>
-    </button></li>`; }).join('');
-  root.innerHTML = `<section class="hero"><p class="eyebrow">Events</p><h1>イベント</h1><p class="lead">アンケートを作って、前の回とくらべる。</p></section>
-    <section class="sec">
-      ${state.series.length ? `<ul class="evlist">${list}</ul>` : `<div class="panel empty"><p>まだイベントがありません。</p><p class="small muted" style="margin-top:6px">くり返し開くイベントを1つ作ると、回ごとにアンケートを作ってくらべられます。</p>
-        <div class="row" style="justify-content:center;margin-top:16px"><button class="primary" data-act="new">イベントを作る</button><button data-act="sample">サンプルで試す</button></div></div>`}
-      ${state.series.length ? `<div class="stack" style="margin-top:18px"><button class="primary full" data-act="new">＋ 新しいイベントを作る</button>
-        ${state.series.filter(s=>usableRounds(s.id).length).length>=2?'<button class="full" data-go="events">イベントどうしでくらべる</button>':''}</div>` : ''}
-    </section>`;
+    const vals = rs.map(r=>(overallOf([r])||{}).value).filter(v=>v!=null);
+    const lastAll = all.slice(-1)[0];
+    return { s, all, a, b, vals, lastAll, key:(lastAll&&lastAll.date)||'', created:s.createdAt||0 };
+  });
+  if(sort==='name') items.sort((x,y)=>x.s.name.localeCompare(y.s.name,'ja'));
+  else if(sort==='score') items.sort((x,y)=>(y.a?y.a.value:-1)-(x.a?x.a.value:-1));
+  else items.sort((x,y)=> (y.key.localeCompare(x.key)) || (y.created-x.created));
+  const row = it => `<li><button class="ev" data-sid="${it.s.id}">
+      <span class="ev-main"><h3>${esc(it.s.name)}</h3><span class="meta">${esc(TYPES[it.s.type]||'その他')} ・ ${it.all.length}回${it.lastAll?' ・ 最新 '+esc(roundLabel(it.lastAll)):''}${it.s.sample?' ・ サンプル':''}</span></span>
+      <span class="ev-side">${miniSpark(it.vals)}${it.a?`<span class="score"><span class="num">${it.a.value.toFixed(2)}</span>${it.b?markHtml(it.a,it.b,false):'<span class="tiny muted">はじめての結果</span>'}</span>`:`<span class="tiny muted">${it.all.length?'結果はまだ':'回はまだ'}</span>`}</span>
+    </button></li>`;
+  const groups = []; const gmap = new Map();
+  items.forEach(it=>{ const g = it.s.group||''; if(!gmap.has(g)){ gmap.set(g, []); groups.push(g); } gmap.get(g).push(it); });
+  const hasGroups = groups.some(g=>g);
+  if(hasGroups && groups.includes('')){ groups.splice(groups.indexOf(''),1); groups.push(''); }
+  const listHtml = hasGroups
+    ? groups.map(g=>`<details class="grp" open><summary><span><span class="eyebrow" style="margin:0">${g?'Series':'Single'}</span><b>${g?esc(g):'シリーズなし'}</b></span><span class="tiny muted">${gmap.get(g).length}件</span></summary><ul class="evlist">${gmap.get(g).map(row).join('')}</ul></details>`).join('')
+    : `<ul class="evlist">${items.map(row).join('')}</ul>`;
+  root.innerHTML = `<section class="hero home-hero"><span class="mark" aria-hidden="true">${SWIRL}</span><p class="eyebrow">Events</p><h1 class="tag">声が響き、<br>次につながる。</h1>
+      <p class="lead">アンケートを作って、前の回とくらべる。</p><div class="ribbon">${ribbonSvg()}</div></section>
+    <section class="sec home-list"><p class="eyebrow">Your events</p><h2 class="sech">イベント</h2>
+      <p class="small muted" style="margin-top:6px">あなたが登録したイベントの一覧です。押すと、回ごとのアンケートと結果が見られます。</p></section>
+    ${state.series.length ? `<section class="sec" style="margin-top:14px">
+      <div class="tools"><label class="field"><span>並べかえ</span><select data-role="sort">
+        <option value="new" ${sort==='new'?'selected':''}>新しい順</option><option value="name" ${sort==='name'?'selected':''}>名前順</option><option value="score" ${sort==='score'?'selected':''}>満足度が高い順</option></select></label>
+        ${years.length?`<div><span class="tiny muted" style="display:block;margin-bottom:6px">年でしぼる</span><div class="chips">${['all',...years].map(y=>`<button class="chip" data-year="${y}" aria-pressed="${yr===y}">${y==='all'?'すべて':y+'年'}</button>`).join('')}</div></div>`:''}</div>
+      <p class="tiny muted" style="margin:16px 0 8px">右の数字：いちばん新しい回の総合満足度（5点満点）。線：これまでの変化。</p>
+      ${items.length ? listHtml : '<div class="panel empty"><p class="muted">この年のイベントはありません。</p></div>'}
+      <div class="stack" style="margin-top:18px"><button class="primary full" data-act="new">＋ 新しいイベントを作る</button>
+        ${state.series.filter(s=>usableRounds(s.id).length).length>=2?'<button class="full" data-go="events">イベントどうしでくらべる</button>':''}</div></section>`
+    : `<section class="sec"><div class="panel empty"><p>まだイベントがありません。</p><p class="small muted" style="margin-top:6px">くり返し開くイベントを1つ作ると、回ごとにアンケートを作ってくらべられます。</p>
+        <div class="row" style="justify-content:center;margin-top:16px"><button class="primary" data-act="new">イベントを作る</button><button data-act="sample">サンプルで試す</button></div></div></section>`}`;
   $$('[data-sid]',root).forEach(b=>b.onclick=()=>openSeries(b.dataset.sid));
   $$('[data-act=new]',root).forEach(b=>b.onclick=()=>editSeries(null));
   $$('[data-act=sample]',root).forEach(b=>b.onclick=loadSample);
+  const so=$('[data-role=sort]',root); if(so) so.onchange=e=>{ state.ui.homeSort=e.target.value; save(); render(); };
+  $$('[data-year]',root).forEach(b=>b.onclick=()=>{ state.ui.homeYear=b.dataset.year; save(); render(); });
 }
 
 /* =====================================================================
@@ -1303,7 +1377,7 @@ function renderEvent(root){
   const a = ur.length ? overallOf(ur.slice(-1)) : null, b = ur.length>1 ? overallOf(ur.slice(-2,-1)) : null;
   root.innerHTML = `<p style="margin-top:12px"><button class="link" data-go="home">← イベント一覧</button></p>
     <section class="hero" style="padding-top:8px"><p class="eyebrow">${esc(TYPES[s.type]||'その他')}</p><h1>${esc(s.name)}</h1>
-      <div class="kv"><span>全${rs.length}回</span>${s.organizer?`<span>主催：${esc(s.organizer)}</span>`:''}<button class="link" data-act="settings">イベントの設定</button></div></section>
+      <div class="kv">${s.group?`<span>シリーズ：${esc(s.group)}</span>`:''}<span>全${rs.length}回</span>${s.organizer?`<span>主催：${esc(s.organizer)}</span>`:''}<button class="link" data-act="settings">イベントの設定</button></div></section>
     <section class="sec"><div class="panel">
       ${a ? `<div class="row" style="align-items:flex-end;justify-content:space-between"><div><p class="tiny muted">総合満足度（最新の回・5点満点）</p><p class="big">${a.value.toFixed(2)}</p></div>${b?markHtml(a,b):''}</div>${pts.length>1?sparkSvg(pts):''}`
         : `<p class="muted small">回答が入ると、ここに満足度の変化が出ます。</p>`}
@@ -1545,11 +1619,14 @@ function renderEventsView(root){
   const withData = state.series.filter(s=>usableRounds(s.id).length);
   const typesHere = [...new Set(withData.map(s=>s.type))];
   if(state.ui.cmpType!=='all' && !typesHere.includes(state.ui.cmpType)) state.ui.cmpType='all';
-  const pool = withData.filter(s=>state.ui.cmpType==='all' || s.type===state.ui.cmpType);
+  const groupsHere = [...new Set(withData.map(s=>s.group).filter(Boolean))];
+  if(state.ui.cmpGrp && !groupsHere.includes(state.ui.cmpGrp)) state.ui.cmpGrp='';
+  const pool = withData.filter(s=>(state.ui.cmpType==='all' || s.type===state.ui.cmpType) && (!state.ui.cmpGrp || s.group===state.ui.cmpGrp));
   const sel = (state.ui.cmpSeries||pool.map(s=>s.id)).filter(id=>pool.some(s=>s.id===id));
   let html = `<section class="hero"><p class="eyebrow">Compare</p><h1>イベントどうし</h1><p class="lead">「基本」の質問は、どのイベントでも同じ聞き方なので、そのままくらべられます。</p></section>
     <section class="sec"><div class="grid2">
       <label class="field"><span>種類</span><select data-role="etype"><option value="all">すべて</option>${typesHere.map(t=>`<option value="${t}" ${state.ui.cmpType===t?'selected':''}>${esc(TYPES[t])}だけ</option>`).join('')}</select></label>
+      ${groupsHere.length?`<label class="field"><span>シリーズ</span><select data-role="egrp"><option value="">すべて</option>${groupsHere.map(g=>`<option value="${esc(g)}" ${state.ui.cmpGrp===g?'selected':''}>${esc(g)}</option>`).join('')}</select></label>`:''}
       <label class="field"><span>使う回</span><select data-role="period"><option value="latest">それぞれ直近の回</option><option value="all" ${state.ui.cmpPeriod==='all'?'selected':''}>それぞれ全部の回</option></select></label></div>
       <p class="tiny muted" style="margin:14px 0 8px">くらべるイベント（押すと外せます）</p>
       <div class="chips">${pool.map(s=>`<button class="chip" data-sid="${s.id}" aria-pressed="${sel.includes(s.id)}">${esc(s.name)}</button>`).join('')||'<span class="small muted">回答が入ったイベントがありません</span>'}</div></section>`;
@@ -1568,6 +1645,7 @@ function renderEventsView(root){
   }
   root.innerHTML = html;
   const et=$('[data-role=etype]',root); if(et) et.onchange=e=>{ state.ui.cmpType=e.target.value; state.ui.cmpSeries=null; save(); render(); };
+  const eg=$('[data-role=egrp]',root); if(eg) eg.onchange=e=>{ state.ui.cmpGrp=e.target.value; state.ui.cmpSeries=null; save(); render(); };
   const pe=$('[data-role=period]',root); if(pe) pe.onchange=e=>{ state.ui.cmpPeriod=e.target.value; save(); render(); };
   $$('[data-sid]',root).forEach(b=>b.onclick=()=>{ const id=b.dataset.sid; const c=sel.slice(); const i=c.indexOf(id); if(i>=0) c.splice(i,1); else c.push(id); state.ui.cmpSeries=c; save(); render(); });
 }
